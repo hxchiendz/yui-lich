@@ -95,7 +95,7 @@ void main() {
 
   group('trợ lý AI', () {
     Future<void> openAssistant(WidgetTester tester) async {
-      await tester.tap(find.text('Nhờ Yui'));
+      await openAddSheet(tester, 'Nhờ Yui');
       await tester.pumpAndSettle();
       expect(find.text('Nội dung bạn gõ được gửi tới Google Gemini để xử lý. Đừng ghi thông tin riêng tư.'), findsOneWidget);
     }

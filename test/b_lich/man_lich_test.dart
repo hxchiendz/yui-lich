@@ -1,4 +1,4 @@
-// Test màn Lịch: xem tháng, Yui nói, đổi ngày, ngày lễ, bề rộng 360 với chữ x2.
+// Test màn Lịch: lịch tháng thu gọn, nút "+", Yui nói, đổi ngày, ngày lễ, bề rộng 360 với chữ x2.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +6,7 @@ import 'package:yui_lich/data/memory_store.dart';
 import 'package:yui_lich/models/holiday.dart';
 import 'package:yui_lich/screens/b_lich/calendar_screen.dart';
 import 'package:yui_lich/models/schedule_item.dart';
+import 'package:yui_lich/screens/chung/theme.dart';
 import 'package:yui_lich/screens/chung/ui.dart';
 import 'package:yui_lich/services/assistant.dart';
 
@@ -16,9 +17,9 @@ void main() {
   setUp(mockNotifications);
 
   group('xem tháng', () {
-    testWidgets('chuyển Tuần/Tháng, chạm ngày, đổi tháng', (tester) async {
+    testWidgets('mở cả tháng bằng tay cầm, chạm ngày, đổi tháng', (tester) async {
       await pumpApp(tester, MemoryStore());
-      await tester.tap(find.text('Tháng')); // nút chuyển (tiêu đề là "Tháng 12, 2026" nên không trùng)
+      await tester.tap(find.byKey(const Key('monthHandle'))); // nút chuyển (tiêu đề là "Tháng 12, 2026" nên không trùng)
       await tester.pumpAndSettle();
       final now = DateTime.now();
       expect(find.text('Tháng ${now.month}, ${now.year}'), findsOneWidget);
@@ -36,29 +37,16 @@ void main() {
       expect(find.text(heading(DateTime(now.year, now.month, 15))), findsOneWidget);
     });
 
-    Finder dots(WidgetTester tester, Color color) => find.byWidgetPredicate(
+    Finder dots(Color color) => find.byWidgetPredicate(
         (w) => w is Container && w.constraints?.maxWidth == 6 && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color == color);
 
-    testWidgets('chấm đỏ nếu ngày có lịch thi, chấm thường nếu không', (tester) async {
+    testWidgets('chấm dưới ngày llấy màu theo loại lịch (thi: đỏ san hô, cá nhân: xanh lá)', (tester) async {
       final store = MemoryStore();
-      await store.addSchedules([plain('Thi Toán', 0, kind: ScheduleKind.exam)]);
+      await store.addSchedules([plain('Thi Toán', 0, kind: ScheduleKind.exam), plain('Họp', 0)]);
       await pumpApp(tester, store);
-      await tester.tap(find.text('Tháng'));
-      await tester.pumpAndSettle();
-      final scheme = Theme.of(tester.element(find.byType(Scaffold).first)).colorScheme;
-      expect(dots(tester, scheme.error), findsOneWidget);
-      expect(dots(tester, scheme.tertiary), findsNothing);
-    });
-
-    testWidgets('ngày không phải lịch thi dùng chấm thường', (tester) async {
-      final store = MemoryStore();
-      await store.addSchedules([plain('Họp', 0)]);
-      await pumpApp(tester, store);
-      await tester.tap(find.text('Tháng'));
-      await tester.pumpAndSettle();
-      final scheme = Theme.of(tester.element(find.byType(Scaffold).first)).colorScheme;
-      expect(dots(tester, scheme.tertiary), findsOneWidget);
-      expect(dots(tester, scheme.error), findsNothing);
+      expect(dots(KindStyle.of(Brightness.light, ScheduleKind.exam).accent), findsOneWidget);
+      expect(dots(KindStyle.of(Brightness.light, ScheduleKind.personal).accent), findsOneWidget);
+      expect(dots(KindStyle.of(Brightness.light, ScheduleKind.study).accent), findsNothing);
     });
   });
 
@@ -135,7 +123,7 @@ void main() {
               Proposal(ScheduleItem.create(ScheduleKind.shift, title: 'Ca đêm', startsAt: day(1, 21), endsAt: day(2, 6)), 1),
             ])));
         expect(tester.takeException(), isNull); // màn Lịch tuần với thẻ Yui và bong bóng
-        await tester.tap(find.text('Tháng'));
+        await tester.tap(find.byKey(const Key('monthHandle')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull); // xem tháng
         await tester.tap(find.byTooltip('Tìm kiếm'));
@@ -145,7 +133,7 @@ void main() {
         expect(tester.takeException(), isNull); // kết quả tìm kiếm
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Nhờ Yui'));
+        await openAddSheet(tester, 'Nhờ Yui');
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull); // màn trợ lý trống (3 câu gợi ý)
         await tester.enterText(find.byKey(const Key('assistantInput')), 'xếp giúp');
@@ -174,8 +162,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: CalendarScreen(store: MemoryStore(), assistant: DemoAssistant(delay: Duration.zero), items: const [], onChanged: () {}, holidays: h)));
     await tester.pumpAndSettle();
     expect(find.text('🎉 Ngày thử'), findsOneWidget);
-    expect(find.text('Không có lịch trong ngày này'), findsOneWidget);
-    expect(find.textContaining('Chạm + để thêm lịch'), findsOneWidget);
+    expect(find.text('Ngày này trống. Bấm + để thêm, hoặc Nhờ Yui xếp lịch.'), findsOneWidget);
     // ô hôm nay đang được chọn nên chữ số trắng; kiểm tra một ô ngày lễ khác trong tuần
     final other = today.weekday == DateTime.sunday ? today.subtract(const Duration(days: 1)) : today.add(const Duration(days: 1));
     await tester.pumpWidget(MaterialApp(home: CalendarScreen(store: MemoryStore(), assistant: DemoAssistant(delay: Duration.zero), items: const [], onChanged: () {}, holidays: [Holiday(date: dateKey(other), localName: 'Ngày thử', name: 'Test')])));

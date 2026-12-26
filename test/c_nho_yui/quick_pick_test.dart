@@ -21,7 +21,7 @@ void main() {
 
   Future<void> open(WidgetTester tester, MemoryStore s, Assistant a, {double textScale = 1}) async {
     await pumpApp(tester, s, assistant: a, textScale: textScale);
-    await tester.tap(find.text('Nhờ Yui'));
+    await openAddSheet(tester, 'Nhờ Yui');
     await tester.pumpAndSettle();
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yui_lich/data/memory_store.dart';
 import 'package:yui_lich/main.dart';
+import 'package:yui_lich/screens/b_lich/day_timeline.dart';
 import 'package:yui_lich/models/schedule_item.dart';
 import 'package:yui_lich/screens/chung/ui.dart';
 import 'package:yui_lich/services/assistant.dart';
@@ -61,9 +62,9 @@ Future<void> tapDayItem(WidgetTester tester, String title) async {
   await tester.pumpAndSettle();
 }
 
-/// Vuốt ngang trên danh sách ngày, bắt đầu sát mép trái để không trúng nút nổi.
+/// Vuốt ngang trên trục thời gian của ngày (sát mép trái để không trúng nút "+").
 Future<void> swipeDay(WidgetTester tester, {required bool next}) async {
-  final y = tester.getCenter(find.text('Không có lịch trong ngày này').first).dy;
+  final y = tester.getTopLeft(find.byType(DayTimeline).first).dy + 20;
   await tester.flingFrom(Offset(next ? 120 : 30, y), Offset(next ? -100 : 300, 0), 1500);
 }
 
@@ -83,9 +84,16 @@ String heading(DateTime d) => '${weekdayName(d)}, ${fmtDate(d)}';
 ScheduleItem plain(String title, int offset, {int h = 10, ScheduleKind kind = ScheduleKind.personal, String? series}) =>
     ScheduleItem.create(kind, title: title, startsAt: day(offset, h), endsAt: day(offset, h + 1), seriesId: series);
 
-Future<void> addItem(WidgetTester tester, String title) async {
-  await tester.tap(find.byTooltip('Thêm lịch'));
+/// Bấm nút "+" rồi chọn một trong hai lựa chọn của bảng: 'Thêm lịch' hoặc 'Nhờ Yui'.
+Future<void> openAddSheet(WidgetTester tester, String choice) async {
+  await tester.tap(find.byTooltip('Thêm'));
   await tester.pumpAndSettle();
+  await tester.tap(find.text(choice));
+  await tester.pumpAndSettle();
+}
+
+Future<void> addItem(WidgetTester tester, String title) async {
+  await openAddSheet(tester, 'Thêm lịch');
   await tester.enterText(find.byKey(const Key('title')), title);
   await tapKey(tester, 'save');
 }
