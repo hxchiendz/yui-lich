@@ -2,6 +2,51 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 26/12/2026 — Đợt 5 (YEU_CAU_5): làm lại giao diện theo mẫu tham khảo (chỉ giao diện, không đổi logic)
+
+Mỗi mục A → G một commit riêng, mục H là kiểm tra + ảnh + tài liệu. Không đổi `AppStore`, model, schema, nhắc lịch hay luồng dữ liệu.
+
+### A. Bộ thiết kế chung — commit `247135f`
+- `lib/screens/chung/theme.dart` (thêm): khoảng cách bội của 4/8 (`Space`), bo góc (`Radii`: thẻ 16, nút 12, chip 20), cỡ chữ (`Sizes`: 22 / 16 đậm / 14 / 12), số có độ rộng cố định cho giờ, màu và icon cố định theo loại (`KindStyle`, `KindBadge`), `buildTheme` (nút cao ≥ 48).
+- `lib/screens/chung/ui.dart` (sửa): bỏ `kindColors`, icon loại thành icon đặc, thêm `fmtDuration`.
+- `lib/main.dart` (sửa): dùng `buildTheme`; màu chủ đạo người dùng chọn vẫn áp cho nút và thanh điều hướng.
+- `lib/screens/b_lich/search_screen.dart`, `lib/screens/c_nho_yui/assistant_screen.dart` (sửa): thẻ dùng màu và `KindBadge` theo loại.
+- `test/chung/theme_test.dart` (thêm): độ tương phản ≥ 4.5:1 của 4 loại ở sáng và tối.
+
+### B. Lịch tháng thu gọn được — commit `8a30907`
+- `lib/screens/b_lich/month_strip.dart` (thêm): mặc định một hàng tuần, kéo tay nắm hoặc vuốt xuống để mở cả tháng, vuốt lên để thu; vuốt ngang đổi tuần/tháng; hôm nay = viền màu chủ đạo, ngày chọn = nền đặc, ngày lễ = số đỏ, Chủ nhật nhạt hơn, tối đa 3 chấm màu theo loại. Tắt hiệu ứng khi bật "giảm chuyển động".
+- `test/b_lich/month_strip_test.dart` (thêm).
+
+### C. Thẻ Bây giờ / Tiếp theo gộp Yui — commit `281a7e7`
+- `lib/screens/b_lich/now_card.dart` (thêm): Yui + bong bóng bên trái, bên phải tên, giờ, phòng; đang diễn ra thì có thanh tiến độ, sắp tới thì "Còn …". Chỉ đầy đủ khi xem hôm nay.
+- `test/b_lich/now_card_test.dart` (thêm).
+
+### D. Trục thời gian trong ngày — commit `6e1f3a3`
+- `lib/screens/b_lich/day_timeline.dart` (thêm): cột giờ, vòng tròn icon màu trên đường dọc, thẻ cao theo thời lượng, dòng "Rảnh …" khi trống ≥ 30 phút, vạch đỏ "bây giờ" (chỉ hôm nay), mục đã qua mờ đi, ca qua đêm ghi "→ 06:00 hôm sau", ngày trống có Yui + lời mời thêm lịch.
+- `test/b_lich/day_timeline_test.dart` (thêm).
+
+### E. Một nút "+" — commit `8529eec`
+- `lib/screens/b_lich/calendar_screen.dart` (sửa phần giao diện): ghép B + C + D, bỏ nút Tuần/Tháng, bỏ hai nút nổi, một nút "+" mở bảng chọn "Thêm lịch" / "Nhờ Yui"; chừa chỗ dưới để không che mục cuối.
+- `test/b_lich/man_lich_moi_test.dart` (thêm), `test/test_helpers.dart`, `test/b_lich/man_lich_test.dart`, `test/c_nho_yui/quick_pick_test.dart`, `test/c_nho_yui/tro_ly_test.dart` (sửa): theo vị trí/chữ mới (nút Tuần/Tháng → tay nắm, FAB Nhờ Yui → bảng chọn).
+
+### F. Form lịch và Nhờ Yui — commit `508aca6`
+- `lib/screens/b_lich/schedule_form.dart` (sửa phần giao diện): 4 thẻ chọn loại có icon màu thay cho chip; 3 khối "Thông tin" / "Thời gian" / "Nhắc & lặp" có tiêu đề nhỏ; nút Lưu (và Xóa khi sửa) cố định ở đáy màn. Mọi key, kiểm tra, trùng giờ, lưu giữ nguyên.
+- `lib/screens/c_nho_yui/assistant_screen.dart` (sửa): bong bóng chat bo tròn rõ ai nói (bạn bên phải nền màu chủ đạo, Yui bên trái kèm Yui nhỏ); thẻ đề xuất cùng màu và icon theo loại như màn Lịch.
+- `lib/screens/c_nho_yui/quick_pick_bar.dart` (sửa): tiêu đề "Bước 3/7 · Bắt đầu lúc" + thanh tiến độ mảnh, nút chọn cao 48.
+- `lib/screens/chung/theme.dart` (sửa): ô nhập bo góc 12.
+- `test/b_lich/form_moi_test.dart`, `test/c_nho_yui/giao_dien_moi_test.dart` (thêm); `test/c_nho_yui/quick_pick_test.dart` (sửa chuỗi tiêu đề bước); `test/c_nho_yui/tro_ly_test.dart` (sửa: cuộn lên để thấy thẻ đầu vì thẻ cao hơn).
+
+### G. Cài đặt, Công việc, đăng nhập — commit `d818d8f`
+- `lib/screens/e_cai_dat/settings_screen.dart` (sửa): 4 nhóm thẻ có tiêu đề nhỏ (Hồ sơ, Giao diện, Dữ liệu, Tài khoản), dòng có icon trái và mũi tên phải; nút "Đăng xuất" đỏ ở đáy, hỏi lại trước khi đăng xuất (trước đây đăng xuất ngay).
+- `lib/screens/d_cong_viec/work_screen.dart` (sửa): thẻ vụ có viền trái 4 theo trạng thái (đỏ chưa xem, vàng đang xử lý, xanh đã đóng); chấm giữ lại.
+- `lib/screens/a_dang_nhap/auth_background.dart` (sửa): gradient 6 điểm dừng, độ đậm thấp hơn để bớt vân đồng tâm. Các màn đăng nhập/đăng ký/đặt lại mật khẩu đã dùng khoảng cách bội của 4/8 nên không đổi.
+- `test/e_cai_dat/giao_dien_moi_test.dart` (thêm); `test/e_cai_dat/cai_dat_test.dart` (sửa: kéo thêm để dòng không nằm dưới thanh điều hướng).
+
+### H. Kiểm tra, ảnh, tài liệu
+- `test/chung/kich_thuoc_test.dart` (thêm): nút ≥ 48 cao ở 3 tab; 3 tab không tràn ở 360 px, chữ x1.3 và x2, sáng và tối.
+- `anh_chup/50`–`57` (thêm): ảnh bản DEMO sáng và tối (xem `KET_QUA.md`).
+- `KET_QUA.md`, `README.md`, `THAY_DOI.md` (sửa): ghi kết quả đợt 5, mục giao diện + nguồn tham khảo.
+
 ## 26/12/2026 — Đợt 4 (YEU_CAU_4), mục A: đăng ký và hồ sơ
 
 ### Thêm

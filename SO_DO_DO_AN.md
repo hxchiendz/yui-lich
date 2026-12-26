@@ -342,24 +342,28 @@ classDiagram
 | 15 | `lib/services/holidays.dart` | Lấy ngày lễ bằng `dio`, có file dự phòng | 8, 9 |
 | 16 | `lib/services/backup.dart` | Sao lưu và khôi phục lịch bằng JSON | 9 |
 | 17 | `lib/screens/chung/ui.dart` | Nhãn, icon theo loại, định dạng ngày giờ, báo lỗi dùng chung | 2, 4, 5 |
-| 18 | `lib/screens/chung/yui_lottie.dart` | Hoạt hình Lottie, tôn trọng "giảm chuyển động" | 6, 8 |
-| 19 | `lib/screens/a_dang_nhap/login_screen.dart` | Đăng nhập, dòng "Chưa có tài khoản? Đăng ký" | 3, 4, 5, 6 |
-| 20 | `lib/screens/a_dang_nhap/signup_screen.dart` | Đăng ký: họ tên, MSSV, email, mật khẩu hai lần, kiểm tra từng ô | 3, 4, 5 |
-| 21 | `lib/screens/a_dang_nhap/password_field.dart` | Ô mật khẩu có nút hiện/ẩn | 4, 5 |
-| 22 | `lib/screens/a_dang_nhap/reset_password_screen.dart` | Quên mật khẩu | 3, 5 |
-| 23 | `lib/screens/a_dang_nhap/yui_face.dart` | Mặt Yui nhìn theo con trỏ, nhắm mắt, tự chớp mắt, thở nhẹ | 4, 5, 6 |
-| 24 | `lib/screens/b_lich/home_screen.dart` | Màn chính: tải dữ liệu, 3 tab, đặt lại nhắc | 3, 4, 5 |
-| 25 | `lib/screens/b_lich/calendar_screen.dart` | Tab Lịch: tuần/tháng, thẻ Tiếp theo, ngày lễ | 4, 5, 6 |
-| 26 | `lib/screens/b_lich/schedule_form.dart` | Thêm/sửa/xóa lịch, điền nhanh theo tiết, trùng giờ | 3, 4, 5 |
-| 27 | `lib/screens/b_lich/search_screen.dart` | Tìm kiếm bỏ dấu tiếng Việt | 2, 4, 5 |
-| 28 | `lib/screens/c_nho_yui/assistant_screen.dart` | Màn Nhờ Yui: chat, thẻ đề xuất, lưu một lần | 3, 4, 5, 8 |
-| 29 | `lib/screens/c_nho_yui/quick_pick_bar.dart` | Thanh chọn nhanh theo bước | 4, 5 |
-| 30 | `lib/screens/d_cong_viec/work_screen.dart` | Tab Công việc: danh sách vụ, lọc, tạo vụ | 3, 4, 5 |
-| 31 | `lib/screens/d_cong_viec/case_detail_screen.dart` | Chi tiết vụ: tin, ETA, report, đóng/mở lại | 3, 4, 5 |
-| 32 | `lib/screens/e_cai_dat/settings_screen.dart` | Cài đặt: thẻ Hồ sơ, giao diện, sao lưu/khôi phục, đăng xuất | 4, 5, 6, 9 |
-| 33 | `assets/` | `yui.png`, ảnh nền, font Roboto, `holidays_vn.json`, `lottie/*.json` | 6, 8 |
-| 34 | `supabase/schema.sql`, `supabase/functions/ai-schedule/` | Bảng + RLS, Edge Function gọi Gemini | — |
-| 35 | `test/` | `logic/`, `a_dang_nhap/`, `b_lich/`, `c_nho_yui/`, `d_cong_viec/`, `e_cai_dat/`, `chung/`, `test_helpers.dart` | — |
+| 18 | `lib/screens/chung/theme.dart` | Bộ thiết kế chung: khoảng cách, bo góc, cỡ chữ, màu và icon cố định theo loại lịch, `buildTheme` | 4, 5 |
+| 19 | `lib/screens/chung/yui_lottie.dart` | Hoạt hình Lottie, tôn trọng "giảm chuyển động" | 6, 8 |
+| 20 | `lib/screens/a_dang_nhap/login_screen.dart` | Đăng nhập, dòng "Chưa có tài khoản? Đăng ký" | 3, 4, 5, 6 |
+| 21 | `lib/screens/a_dang_nhap/signup_screen.dart` | Đăng ký: họ tên, MSSV, email, mật khẩu hai lần, kiểm tra từng ô | 3, 4, 5 |
+| 22 | `lib/screens/a_dang_nhap/password_field.dart` | Ô mật khẩu có nút hiện/ẩn | 4, 5 |
+| 23 | `lib/screens/a_dang_nhap/reset_password_screen.dart` | Quên mật khẩu | 3, 5 |
+| 24 | `lib/screens/a_dang_nhap/yui_face.dart` | Mặt Yui nhìn theo con trỏ, nhắm mắt, tự chớp mắt, thở nhẹ | 4, 5, 6 |
+| 25 | `lib/screens/b_lich/home_screen.dart` | Màn chính: tải dữ liệu, 3 tab, đặt lại nhắc | 3, 4, 5 |
+| 26 | `lib/screens/b_lich/calendar_screen.dart` | Tab Lịch: ghép lịch tháng thu gọn, thẻ Bây giờ, trục thời gian, nút "+", ngày lễ | 4, 5, 6 |
+| 27 | `lib/screens/b_lich/month_strip.dart` | Lịch tháng thu gọn được: hàng tuần ⇄ cả tháng, chấm màu theo loại, vuốt đổi tuần | 4, 5, 6 |
+| 28 | `lib/screens/b_lich/now_card.dart` | Thẻ Đang diễn ra / Tiếp theo gộp Yui, thanh tiến độ | 4, 5 |
+| 29 | `lib/screens/b_lich/day_timeline.dart` | Trục thời gian trong ngày: icon màu, dòng Rảnh, vạch bây giờ | 4, 5 |
+| 30 | `lib/screens/b_lich/schedule_form.dart` | Thêm/sửa/xóa lịch: 4 thẻ loại, 3 khối, nút Lưu cố định, điền nhanh theo tiết, trùng giờ | 3, 4, 5 |
+| 31 | `lib/screens/b_lich/search_screen.dart` | Tìm kiếm bỏ dấu tiếng Việt | 2, 4, 5 |
+| 32 | `lib/screens/c_nho_yui/assistant_screen.dart` | Màn Nhờ Yui: chat, thẻ đề xuất, lưu một lần | 3, 4, 5, 8 |
+| 33 | `lib/screens/c_nho_yui/quick_pick_bar.dart` | Thanh chọn nhanh theo bước | 4, 5 |
+| 34 | `lib/screens/d_cong_viec/work_screen.dart` | Tab Công việc: danh sách vụ, lọc, tạo vụ | 3, 4, 5 |
+| 35 | `lib/screens/d_cong_viec/case_detail_screen.dart` | Chi tiết vụ: tin, ETA, report, đóng/mở lại | 3, 4, 5 |
+| 36 | `lib/screens/e_cai_dat/settings_screen.dart` | Cài đặt: thẻ Hồ sơ, giao diện, sao lưu/khôi phục, đăng xuất | 4, 5, 6, 9 |
+| 37 | `assets/` | `yui.png`, ảnh nền, font Roboto, `holidays_vn.json`, `lottie/*.json` | 6, 8 |
+| 38 | `supabase/schema.sql`, `supabase/functions/ai-schedule/` | Bảng + RLS, Edge Function gọi Gemini | — |
+| 39 | `test/` | `logic/`, `a_dang_nhap/`, `b_lich/`, `c_nho_yui/`, `d_cong_viec/`, `e_cai_dat/`, `chung/`, `test_helpers.dart` | — |
 
 Thư mục `lib/screens/` chia theo chức năng, chữ cái đầu cho biết thứ tự dùng trong app: a đăng nhập, b lịch, c nhờ Yui, d công việc, e cài đặt, `chung` là phần dùng chung. Thư mục `test/` chia y như vậy.
 

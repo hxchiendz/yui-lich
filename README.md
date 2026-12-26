@@ -31,7 +31,21 @@ Toàn bộ sơ đồ nằm trong **[SO_DO_DO_AN.md](SO_DO_DO_AN.md)** (GitHub t�
 6. Cây thư mục theo thứ tự nên đọc, mỗi file một dòng "làm gì · Lesson nào".
 7. Bảng tính năng → Lesson → file.
 
-Ảnh chụp máy ảo nằm trong thư mục `anh_chup/` (lịch, form, công việc, chi tiết vụ, cài đặt, chế độ tối, đăng nhập, đăng ký, hồ sơ, lời chào, Nhờ Yui, ngày lễ, sao lưu, Lottie, chọn nhanh).
+Ảnh chụp máy ảo nằm trong thư mục `anh_chup/` (lịch, form, công việc, chi tiết vụ, cài đặt, chế độ tối, đăng nhập, đăng ký, hồ sơ, lời chào, Nhờ Yui, ngày lễ, sao lưu, Lottie, chọn nhanh, giao diện mới đợt 5 sáng và tối).
+
+## Giao diện (đợt 5)
+
+Giao diện làm lại theo các mẫu sau, chỉ lấy ý tưởng bố cục, không sao chép mã hay hình:
+
+| Mẫu tham khảo | Lấy ý tưởng gì | Nằm ở |
+|---|---|---|
+| Structured | Trục thời gian dọc, vòng tròn icon màu | `day_timeline.dart` |
+| Fiori / Ubuntu Calendar | Lịch tháng thu gọn thành một tuần, kéo để mở | `month_strip.dart` |
+| Calendar.com, Notion Calendar | Tối giản, một nút thêm, nhiều khoảng trắng | `calendar_screen.dart` |
+| TapCal | Tô nổi ngày lễ, Chủ nhật | `month_strip.dart` |
+| Student planner | Màn chính trả lời "đang là gì, tiếp theo là gì" | `now_card.dart` |
+
+Bộ thiết kế chung (khoảng cách bội của 4/8, bo góc 16/12/20, màu và icon cố định theo loại lịch) nằm trong `lib/screens/chung/theme.dart`. Ảnh chụp: `anh_chup/50_…` đến `57b_…`.
 
 ## Cấu trúc thư mục `lib/`
 

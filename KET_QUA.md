@@ -254,6 +254,55 @@ Ghi ngày 26/12/2026. Mỗi mục A → F có commit riêng (`git log --oneline`
 - `CLAUDE.md` mục "Kỹ thuật được dùng" vẫn ghi danh sách thư viện của đợt 1; tôi chỉ sửa cây thư mục.
 - Chiến cần **đăng nhập lại** trên máy ảo (đã đăng xuất để chụp 43/44, tôi không gõ mật khẩu).
 
+## 2f. Đợt 5 (YEU_CAU_5.md): làm lại giao diện theo mẫu tham khảo
+
+Ghi ngày 26/12/2026. Mục A → G mỗi mục một commit (`git log --oneline`), mục H là kiểm tra, ảnh, tài liệu. Chỉ đổi giao diện; danh sách file ở `THAY_DOI.md`.
+
+### Công cụ
+- Skill `ui-ux-pro-max` có nạp, nhưng **tôi không chạy script tìm kiếm của nó**; quy tắc (tương phản 4.5:1, nút chạm ≥ 48, khoảng cách bội của 4/8, hỗ trợ giảm chuyển động) áp dụng thẳng và có test. `design-system`, `ui-styling` (dành cho shadcn/Tailwind, không dùng được với Flutter), Superpowers, Karpathy: **không gọi**. Ponytail: hoạt động (hook). Context7: không có trong phiên.
+
+### Đã làm
+- **A:** `theme.dart`: khoảng cách, bo góc, cỡ chữ, màu + icon cố định theo loại (học xanh dương, thi đỏ san hô, ca làm cam hổ phách, cá nhân xanh lá), đọc được ở sáng và tối (test tính độ tương phản ≥ 4.5:1).
+- **B:** `month_strip.dart`: lịch tháng thu gọn (mặc định một tuần), kéo tay nắm/vuốt để mở, vuốt ngang đổi tuần/tháng, chấm màu tối đa 3, ngày lễ số đỏ. **C:** `now_card.dart`: thẻ Đang diễn ra / Tiếp theo gộp Yui + thanh tiến độ. **D:** `day_timeline.dart`: trục thời gian, vạch bây giờ, dòng "Rảnh …", mục đã qua mờ, ngày trống có lời mời. **E:** một nút "+" mở bảng "Thêm lịch" / "Nhờ Yui".
+- **F:** form lịch 4 thẻ loại + 3 khối + nút Lưu cố định; Nhờ Yui bong bóng chat + thẻ đề xuất cùng màu loại; thanh chọn nhanh "Bước n/7 · …" + thanh tiến độ.
+- **G:** Cài đặt chia 4 nhóm thẻ, **Đăng xuất đỏ có hỏi lại** (trước đây đăng xuất ngay); thẻ vụ có viền trái theo trạng thái; nền đăng nhập gradient mềm hơn.
+- **Không đổi logic**, nhưng có hai chỗ hành vi nhìn thấy khác: (1) Đăng xuất giờ hỏi lại; (2) nút "Tuần/Tháng" và hai nút nổi cũ bỏ đi, thay bằng tay nắm và nút "+".
+
+### Lệnh và kết quả thật (đợt 5)
+| Lệnh | Kết quả |
+|---|---|
+| `flutter analyze` (sau mỗi mục A → G và lần cuối) | `No issues found!` |
+| `flutter test` (sau mỗi mục; lần cuối) | `All tests passed!` **201 test** (143 trước đợt 5, thêm 58 test mới; không bỏ test nào) |
+| `flutter build apk --debug --dart-define=DEMO=true`, `adb install -r` | thành công, chạy trên máy ảo `yui_pixel`; chụp 50–57 |
+| `flutter build apk --debug` (bản Supabase), `adb install -r` | `Success`, **không** `pm clear`; mở lên vẫn đăng nhập sẵn và hiện lịch thật bằng giao diện mới |
+
+### Test phải sửa (chỉ vì chữ/vị trí đổi, không bỏ test)
+- `man_lich_test.dart`, `quick_pick_test.dart`, `tro_ly_test.dart`, `test_helpers.dart`: nút Tuần/Tháng → tay nắm; nút nổi "Nhờ Yui" → bảng chọn của "+"; câu ngày trống mới; tiêu đề bước "Bước 3/7 · Bắt đầu lúc" (bỏ dấu "?").
+- `tro_ly_test.dart` (báo trùng giờ): thẻ đề xuất cao hơn nên thêm một lần cuộn lên để thấy thẻ đầu.
+- `cai_dat_test.dart`: kéo thêm một đoạn để dòng "Sao lưu/Khôi phục" không nằm dưới thanh điều hướng.
+
+### Ảnh đợt 5 (`anh_chup/`, bản DEMO)
+| Ảnh | Nội dung |
+|---|---|
+| `50_lich_tuan.png` | Lịch ở dạng một tuần, thẻ Tiếp theo, trục thời gian (sáng) |
+| `51_lich_thang_mo.png` | Lịch tháng mở ra, chấm màu, ngày lễ 1/1 số đỏ |
+| `52_truc_thoi_gian_bay_gio.png` | Trục thời gian cuộn lên: vạch đỏ bây giờ, dòng "Rảnh 1 giờ 15 phút" |
+| `53_nut_them.png` | Bảng chọn sau khi bấm "+" |
+| `54_form_moi.png` | Form thêm lịch: 4 thẻ loại, khối Thông tin / Thời gian, nút Lưu cố định |
+| `55_nho_yui_moi.png`, `55a_nho_yui_chon_nhanh.png` | Nhờ Yui: bong bóng + thẻ đề xuất (có cảnh báo trùng giờ); thanh chọn nhanh "Bước 1/7 · Việc gì" |
+| `56_cai_dat_moi.png`, `56b_cai_dat_toi.png` | Cài đặt chia nhóm (sáng / tối) |
+| `57_lich_toi.png`, `57b_cong_viec_toi.png` | Lịch và Công việc ở chế độ tối (viền trái theo trạng thái) |
+
+### Chưa kiểm tra / còn hạn chế (đợt 5)
+- **Chưa thử bằng tay**: cảm giác kéo/vuốt (độ mượt, ngưỡng vận tốc 200/250), chưa quay video; chỉ có test và ảnh tĩnh. Chưa bật "giảm chuyển động" thật trên máy ảo (chỉ test).
+- **Chưa chụp các màn đăng nhập / đăng ký / đặt lại mật khẩu sau khi đổi nền gradient** (cần Chiến tự đăng xuất, tôi không gõ mật khẩu). Chưa xác nhận bằng mắt rằng vân đồng tâm đã hết; chỉ đổi sang 6 điểm dừng và độ đậm thấp hơn.
+- Chưa kiểm nút ≥ 48 ở các màn đăng nhập / đăng ký (test mới chỉ phủ 3 tab); `TextButton` "Chưa có tài khoản? Đăng ký" dùng cỡ mặc định.
+- Chưa kiểm bằng trình đọc màn hình (TalkBack); mới thêm `tooltip` / `Semantics` cho nút icon, thẻ loại, tay nắm.
+- Vạch "bây giờ" trong thẻ đang diễn ra có thể cắt ngang dòng chữ phòng (thấy ở ảnh bản Supabase); chưa chỉnh.
+- Ảnh bản Supabase (dữ liệu thật của Chiến) **không lưu vào `anh_chup/`** để không đưa dữ liệu cá nhân lên GitHub công khai.
+- Các tham chiếu bố cục (Structured, Fiori/Ubuntu, Calendar.com, Notion Calendar, TapCal, Student planner) chỉ lấy ý tưởng, không sao chép giao diện hay mã.
+- Câu hỏi còn mở từ đợt trước: có giữ `CLAUDE.md` trên GitHub không (Chiến chưa trả lời).
+
 ## 3. Đã thấy chạy trên máy ảo (bản DEMO) — ảnh trong `anh_chup/`
 
 | Ảnh | Nội dung |
