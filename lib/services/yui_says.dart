@@ -26,7 +26,16 @@ String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {Li
   final tomorrow = holidayOn(holidays, DateTime(now.year, now.month, now.day + 1));
   if (tomorrow != null) return 'Mai là ${tomorrow.localName} nè!';
 
-  // 4. Đang xem ngày khác hôm nay.
+  // 4. Đang xem một ngày lễ khác hôm nay.
+  final viewing = holidayOn(holidays, selectedDay);
+  if (viewing != null && !sameDay(selectedDay, now)) {
+    final day = [for (final i in sorted) if (sameDay(i.startsAt, selectedDay)) i];
+    final base = '${weekdayName(selectedDay)} là ${viewing.localName}, nghỉ ngơi nha!';
+    if (day.isEmpty) return base;
+    return '$base Bạn có ${day.length == 1 ? '1 lịch lúc' : '${day.length} lịch, sớm nhất lúc'} ${fmtTime(day.first.startsAt)}.';
+  }
+
+  // 5. Đang xem ngày khác hôm nay.
   if (!sameDay(selectedDay, now)) {
     final day = [for (final i in sorted) if (sameDay(i.startsAt, selectedDay)) i];
     final name = weekdayName(selectedDay);
@@ -37,7 +46,7 @@ String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {Li
     return '$name bạn có ${day.length} lịch, sớm nhất lúc ${fmtTime(day.first.startsAt)}.';
   }
 
-  // 5. Có lịch thi trong 14 ngày tới.
+  // 6. Có lịch thi trong 14 ngày tới.
   for (final i in sorted) {
     if (i.kind != ScheduleKind.exam || !i.startsAt.isAfter(now)) continue;
     final days = calendarDaysBetween(now, i.startsAt);
@@ -47,10 +56,10 @@ String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {Li
     return 'Còn $days ngày nữa là thi ${i.title}, ôn bài nha!';
   }
 
-  // 6. Hôm nay còn lịch.
+  // 7. Hôm nay còn lịch.
   final left = [for (final i in sorted) if (sameDay(i.startsAt, now) && i.startsAt.isAfter(now)) i];
   if (left.isNotEmpty) return 'Hôm nay còn ${left.length} lịch, kế tiếp là ${left.first.title} lúc ${fmtTime(left.first.startsAt)}.';
 
-  // 7. Còn lại.
+  // 8. Còn lại.
   return 'Hôm nay bạn rảnh, nghỉ ngơi chút nha.';
 }
