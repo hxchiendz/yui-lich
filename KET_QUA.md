@@ -170,7 +170,7 @@ Ghi ngày 26/12/2026. Mỗi mục có commit riêng, xem `git log --oneline`; da
 
 ### Đã làm theo từng mục
 - **0. Git:** `.gitignore` thêm các mục theo đề; `git init -b main`; commit đầu `Yui Lịch: app lịch Flutter + Supabase (Lesson 1-9, đã xong đợt 3)`. Trước commit đã kiểm `git status`: không có file nào thuộc danh sách bỏ qua. Tên và email người commit lấy từ `git config` sẵn có của máy (tên là `Ha Xuan Chien`, không dấu), không đặt lại. Một dòng chú thích trong `lib/config.dart` chứa tên khóa nhạy cảm (chỉ là lời dặn) đã được viết lại để bước kiểm lịch sử ở mục H không báo nhầm.
-- **A. Thư mục:** chuyển `lib/screens/*` vào `a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/` (dùng `git mv` nên lịch sử file còn), sửa import bằng script; tách 4 file test gộp theo đợt thành 12 file theo chức năng (`test/logic`, `b_lich`, `c_nho_yui`, `d_cong_viec`, `e_cai_dat`, `chung`). Sau khi chuyển: analyze sạch, **109 test vẫn qua** (đúng số cũ). `build_runner` chạy lại: "wrote 0 outputs" (file sinh vẫn đúng).
+- **A. Thư mục:** chuyển `lib/screens/*` vào `a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/` (dùng `git mv` nên lịch sử file còn), sửa import bằng script; tách 4 file test gộp theo đợt thành 11 file theo chức năng (`test/logic`, `b_lich`, `c_nho_yui`, `d_cong_viec`, `e_cai_dat`, `chung`). Sau khi chuyển: analyze sạch, **109 test vẫn qua** (đúng số cũ). `build_runner` chạy lại: "wrote 0 outputs" (file sinh vẫn đúng).
 - **B. Chọn nhanh:** `lib/services/quick_pick.dart` (hàm thuần), `lib/screens/c_nho_yui/quick_pick_bar.dart`, nối vào `assistant_screen.dart`. 7 bước đúng thứ tự, chọn tiết thì bỏ bước 4, "Tên khác" gõ vào ô nhập, Quay lại / Làm lại, "Gửi cho Yui" ghép câu "từ 06:45 tới 09:00" rồi gọi `Assistant.ask` đúng một lần (bấm lần hai khi Yui đang nghĩ không gọi thêm). Yui hỏi lại thì hiện nút của bước đầu tiên chưa chọn, đã chọn đủ mà không đoán được thì hiện bước 4. Có thẻ lịch rồi thì thanh nhường chỗ cho thẻ.
 - **C. Yui nói khi xem ngày lễ:** luật mới trước "đang xem ngày khác" trong `yuiSays` ("Thứ 6 là Tết dương lịch, nghỉ ngơi nha! Bạn có 1 lịch lúc 06:45."). Hiện tại có 8 luật.
 - **D. Ảnh:** `34_chon_nhanh.png`, `35_chon_nhanh_xong.png`, `36_yui_ngay_le.png`, chụp từ bản DEMO trên máy ảo `yui_pixel`.
@@ -187,7 +187,7 @@ Ghi ngày 26/12/2026. Mỗi mục có commit riêng, xem `git log --oneline`; da
 | Lệnh | Kết quả |
 |---|---|
 | `flutter analyze` (sau mỗi mục và lần cuối) | `No issues found!` |
-| `flutter test` (lần cuối) | `All tests passed!` **129 test** (109 cũ + 8 logic quick_pick + 7 giao diện chọn nhanh + 5 yuiSays ngày lễ) |
+| `flutter test` (lần cuối) | `All tests passed!` **129 test** (109 cũ + 8 logic quick_pick + 8 giao diện chọn nhanh + 4 yuiSays xem ngày lễ) |
 | `dart run build_runner build --delete-conflicting-outputs` | thành công, `wrote 0 outputs` |
 | `flutter build apk --debug --dart-define=DEMO=true`, `adb install -r` | thành công; chụp 34, 35, 36 |
 | `flutter build apk --debug` (bản Supabase), `adb install -r` | `Success`, **không** chạy `pm clear`; mở lại vào thẳng màn chính, phiên đăng nhập còn, tiến trình app đang chạy, không có `AndroidRuntime` lỗi |
