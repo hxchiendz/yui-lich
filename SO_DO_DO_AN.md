@@ -3,7 +3,7 @@
 Sinh viên: Hà Xuân Chiến, MSSV 2380612351. Môn Lập trình trên thiết bị di động.
 Các sơ đồ viết bằng Mermaid, GitHub tự vẽ khi mở file này. Muốn xem trong VS Code, cài extension **Markdown Preview Mermaid Support**.
 
-Mục lục: [1. Kiến trúc](#1-kiến-trúc-tổng-quan) · [2. Luồng màn hình](#2-luồng-màn-hình) · [3. Luồng Nhờ Yui](#3-luồng-nhờ-yui) · [4. Dữ liệu](#4-dữ-liệu) · [5. Lớp model](#5-lớp-model) · [6. Cây thư mục](#6-cây-thư-mục-theo-thứ-tự-nên-đọc) · [7. Tính năng → Lesson → file](#7-tính-năng--lesson--file)
+Mục lục: [1. Kiến trúc](#1-kiến-trúc-tổng-quan) · [2. Luồng màn hình](#2-luồng-màn-hình) · [3. Luồng Nhờ Yui](#3-luồng-nhờ-yui) · [4. Database](#4-database) · [5. Lớp model](#5-lớp-model) · [6. Cây thư mục](#6-cây-thư-mục-theo-thứ-tự-nên-đọc) · [7. Tính năng → Lesson → file](#7-tính-năng--lesson--file)
 
 ## 1. Kiến trúc tổng quan
 
@@ -16,7 +16,7 @@ flowchart LR
   end
   subgraph SB["Supabase"]
     Auth["Auth<br/>email + mật khẩu"]
-    DB[("Database + RLS<br/>schedules, cases,<br/>case_messages, user_settings")]
+    DB[("Database + RLS<br/>profiles, schedules, cases,<br/>case_messages, user_settings")]
     EF["Edge Function<br/>ai-schedule"]
   end
   Gemini["Google Gemini"]
@@ -100,61 +100,164 @@ sequenceDiagram
 Các nút chọn nhanh chỉ ghép thành một câu tiếng Việt đầy đủ (có "từ 06:45 tới 09:00"), việc gọi AI chỉ xảy ra khi bấm Gửi cho Yui. Edge Function kiểm tra đăng nhập trước khi hỏi Gemini để người lạ không dùng hết lượt miễn phí.
 AI không bao giờ tự lưu: app chỉ ghi vào database sau khi người dùng bấm Lưu, và ghi một lần cho tất cả thẻ.
 
-## 4. Dữ liệu
+## 4. Database
+
+Database là PostgreSQL của Supabase. File `supabase/schema.sql` ghi lại đúng những gì đã chạy trên project (chỉ để tham khảo và nộp bài, app không chạy file này).
+
+### 4.1. Sơ đồ bảng
 
 ```mermaid
 erDiagram
-  AUTH_USERS ||--o{ SCHEDULES : "sở hữu"
-  AUTH_USERS ||--o{ CASES : "sở hữu"
-  AUTH_USERS ||--o{ CASE_MESSAGES : "sở hữu"
-  AUTH_USERS ||--o| USER_SETTINGS : "có một dòng"
-  CASES ||--o{ CASE_MESSAGES : "gồm"
+  AUTH_USERS ||--o| PROFILES : "1-1, xóa user thì xóa theo (cascade)"
+  AUTH_USERS ||--o{ SCHEDULES : "xóa user thì xóa theo (cascade)"
+  AUTH_USERS ||--o{ CASES : "xóa user thì xóa theo (cascade)"
+  AUTH_USERS ||--o{ CASE_MESSAGES : "xóa user thì xóa theo (cascade)"
+  AUTH_USERS ||--o| USER_SETTINGS : "xóa user thì xóa theo (cascade)"
+  CASES ||--o{ CASE_MESSAGES : "gồm, xóa vụ thì xóa tin (cascade)"
 
   AUTH_USERS {
-    uuid id PK
+    uuid id PK "do Supabase Auth quản lý"
     text email
+    jsonb raw_user_meta_data "full_name, student_id gửi lúc signUp"
+  }
+  PROFILES {
+    uuid id PK "cũng là FK tới auth.users.id"
+    text full_name "không null, tối đa 80 ký tự"
+    text student_id "không null, tối đa 20 ký tự"
+    timestamptz created_at
+    timestamptz updated_at
   }
   SCHEDULES {
     uuid id PK
-    uuid user_id FK "database tự điền"
+    uuid user_id FK "default auth.uid()"
     text kind "study, exam, shift, personal"
-    text title
+    text title "không rỗng"
     text place
     text note
     timestamptz starts_at "lưu UTC"
-    timestamptz ends_at "lưu UTC"
-    int remind_minutes "null là không nhắc"
-    uuid series_id "chung cho các tuần lặp"
+    timestamptz ends_at "lưu UTC, phải sau starts_at"
+    int remind_minutes "0 đến 10080, null là không nhắc"
+    uuid series_id "chung cho các tuần lặp, null là lịch lẻ"
+    timestamptz created_at
   }
   CASES {
     uuid id PK
-    uuid user_id FK
-    text driver
+    uuid user_id FK "default auth.uid()"
+    text driver "không rỗng"
     text summary
     text owner
     boolean seen
     timestamptz eta_at
     timestamptz submitted_at
     timestamptz closed_at "null là đang mở"
+    timestamptz created_at
   }
   CASE_MESSAGES {
     uuid id PK
-    uuid user_id FK
-    uuid case_id FK
+    uuid user_id FK "default auth.uid()"
+    uuid case_id FK "cặp (case_id, user_id) trỏ tới cases(id, user_id)"
     text source
     text body "1 đến 6000 ký tự"
     timestamptz received_at
   }
   USER_SETTINGS {
-    uuid user_id PK
+    uuid user_id PK "cũng là FK tới auth.users.id"
     text theme "system, light, dark"
-    bigint color
+    bigint color "ARGB"
     text background "none, mist, dusk"
   }
 ```
 
-Cả 4 bảng bật Row Level Security với một luật `own_rows`: chỉ đọc và ghi được dòng có `user_id` bằng người đăng nhập. Cột `user_id` có `default auth.uid()` nên app không gửi `user_id` khi thêm dòng.
-Giờ lưu UTC, hiện ra thì đổi sang giờ địa phương. Lặp hằng tuần là nhiều dòng `schedules` dùng chung `series_id`, nhờ đó xóa được cả chuỗi hoặc từ lịch này trở đi bằng một lệnh.
+- `case_messages` trỏ tới `cases` bằng **cặp** `(case_id, user_id)`, nên một tin không thể gắn vào vụ của người khác, kể cả khi biết `id` của vụ đó.
+- Chỉ mục: `schedules(user_id, starts_at)`, `schedules(user_id, series_id)` (chỉ các dòng có `series_id`), `cases(user_id, created_at desc)`, `case_messages(case_id, user_id)`, `case_messages(user_id)`.
+- Giờ lưu UTC (`timestamptz`), app đổi sang giờ địa phương khi hiển thị. Lặp hằng tuần là nhiều dòng `schedules` dùng chung `series_id`, nên xóa cả chuỗi hoặc "từ lịch này trở đi" bằng một lệnh.
+
+### 4.2. Row Level Security (RLS): ai được làm gì
+
+RLS là luật nằm trong database: dù app gửi lệnh gì, Postgres vẫn tự thêm điều kiện "chỉ dòng của người đang đăng nhập". Cả 5 bảng đều bật RLS. Người chưa đăng nhập (`anon`) không có quyền gì trên các bảng này.
+
+| Bảng | Đọc (select) | Thêm (insert) | Sửa (update) | Xóa (delete) | Luật |
+|---|---|---|---|---|---|
+| `schedules` | dòng của mình | có | dòng của mình | dòng của mình | `own_rows`: `auth.uid() = user_id`, cả `using` lẫn `with check` |
+| `cases` | dòng của mình | có | dòng của mình | dòng của mình | `own_rows` |
+| `case_messages` | dòng của mình | có | dòng của mình | dòng của mình | `own_rows` |
+| `user_settings` | dòng của mình | có (upsert) | dòng của mình | dòng của mình | `own_rows` |
+| `profiles` | dòng của mình (`id = auth.uid()`) | **không** (chỉ trigger) | dòng của mình, **chỉ 3 cột** `full_name`, `student_id`, `updated_at` | **không** | `profiles_select_own`, `profiles_update_own` |
+
+### 4.3. Trigger `handle_new_user` và bảng `profiles`
+
+Khi đăng ký, app gọi `auth.signUp(email:, password:, data: {'full_name': ..., 'student_id': ...})`. Supabase Auth thêm một dòng vào `auth.users`, trong đó `data` được lưu ở cột `raw_user_meta_data`. Ngay sau lệnh insert đó, trigger `on_auth_user_created` chạy hàm `public.handle_new_user()`, hàm này chép họ tên và MSSV sang một dòng mới của `public.profiles` (cắt còn 80 và 20 ký tự cho đúng ràng buộc).
+
+- **`security definer`**: hàm chạy bằng quyền của người tạo ra nó (chủ database), không phải quyền của người đang đăng ký. Cần vậy vì lúc đó người dùng chưa có phiên đăng nhập và `profiles` không cho `insert` từ app. Hàm đặt `search_path = ''` (gọi bảng bằng tên đầy đủ `public.profiles`) để không ai đánh tráo bảng cùng tên, và bị `revoke execute` nên không ai gọi trực tiếp được.
+- **Vì sao app không tự insert hồ sơ**: nếu để app insert thì (1) khi đăng ký cần xác nhận email, app chưa có phiên nên RLS chặn; (2) app có thể gửi thiếu bước hoặc gửi trùng; (3) phải mở quyền insert cho client. Để trigger làm thì hồ sơ luôn có đúng một dòng cho mỗi tài khoản, và app chỉ cần `select` và `update`.
+- Tài khoản tạo từ trước đã được điền sẵn một hồ sơ trống (`insert ... on conflict do nothing`).
+
+### 4.4. Năm lệnh SQL tương đương với `supabase_flutter`
+
+Dưới đây là lệnh SQL mà Postgres thực sự chạy cho các lời gọi trong `lib/data/supabase_store.dart` (RLS tự thêm điều kiện `user_id = auth.uid()`, ở đây viết rõ ra cho dễ hiểu).
+
+1. **Lấy lịch của người dùng, từng trang 1000 dòng** (`loadSchedules`):
+   ```dart
+   db.from('schedules').select().order('starts_at').order('id').range(0, 999);
+   ```
+   ```sql
+   select * from public.schedules
+   where user_id = auth.uid()
+   order by starts_at, id
+   limit 1000 offset 0;
+   ```
+2. **Xóa cả chuỗi lặp từ một ngày trở đi** (`deleteSeries(seriesId, from: ...)`):
+   ```dart
+   db.from('schedules').delete().eq('series_id', seriesId).gte('starts_at', from.toUtc().toIso8601String());
+   ```
+   ```sql
+   delete from public.schedules
+   where user_id = auth.uid()
+     and series_id = '3f2b…-uuid'
+     and starts_at >= '2026-12-30T00:00:00Z';
+   ```
+3. **Lưu cài đặt bằng upsert** (`saveSettings`):
+   ```dart
+   db.from('user_settings').upsert({'user_id': uid, 'theme': 'dark', 'color': 4285880200, 'background': 'mist'});
+   ```
+   ```sql
+   insert into public.user_settings (user_id, theme, color, background)
+   values (auth.uid(), 'dark', 4285880200, 'mist')
+   on conflict (user_id) do update
+     set theme = excluded.theme, color = excluded.color, background = excluded.background;
+   ```
+4. **Sửa hồ sơ** (`saveProfile`):
+   ```dart
+   db.from('profiles').update({'full_name': 'Hà Xuân Chiến', 'student_id': '2380612351', 'updated_at': now}).eq('id', uid);
+   ```
+   ```sql
+   update public.profiles
+   set full_name = 'Hà Xuân Chiến', student_id = '2380612351', updated_at = '2026-12-26T03:00:00Z'
+   where id = auth.uid();
+   ```
+5. **Đếm số vụ đang mở** (số trên huy hiệu tab Công việc). App hiện đếm ngay trên danh sách đã tải (`cases.where((c) => c.isOpen)`), còn nếu muốn đếm trên máy chủ thì:
+   ```dart
+   db.from('cases').count().isFilter('closed_at', null);
+   ```
+   ```sql
+   select count(*) from public.cases
+   where user_id = auth.uid() and closed_at is null;
+   ```
+
+### 4.5. 12 câu thầy có thể hỏi về database
+
+1. **RLS là gì, sao cần?** Là luật của Postgres chạy trên từng dòng. Khóa công khai nằm trong app ai cũng lấy được, nên không thể tin app; RLS ép `user_id = auth.uid()` ngay trong database, người này không đọc hay sửa được dòng người kia dù tự viết lệnh gọi API.
+2. **Sao khi thêm dòng không gửi `user_id`?** Cột có `default auth.uid()`, database tự điền người đang đăng nhập. Nếu app tự gửi thì có thể gửi nhầm hoặc giả `user_id` người khác; dù vậy luật `with check` vẫn chặn, nhưng để database điền thì ít sai hơn.
+3. **Khóa publishable khác khóa secret thế nào, sao để publishable trong app là an toàn?** Publishable (`sb_publishable_…`) chỉ cho phép những gì RLS cho phép, nên lộ cũng không đọc được dữ liệu người khác. Secret có quyền bỏ qua RLS, chỉ được để ở máy chủ; app này không có và không cần khóa secret.
+4. **Sao lưu giờ theo UTC?** Một mốc thời gian duy nhất, không phụ thuộc múi giờ máy. Đổi máy sang múi giờ khác thì app tự hiện lại đúng giờ địa phương bằng `toLocal()`; lưu UTC bằng `toUtc().toIso8601String()`.
+5. **`series_id` để làm gì?** Gắn các tuần lặp lại của một lịch vào cùng một nhóm. Nhờ đó "xóa cả chuỗi" hoặc "từ đây trở đi" là một lệnh `delete ... where series_id = ...` thay vì xóa từng dòng.
+6. **Upsert là gì, sao `user_settings` dùng?** Là "có thì sửa, chưa có thì thêm" trong một lệnh (`insert ... on conflict do update`). Mỗi người chỉ có đúng một dòng cài đặt, lần đầu chưa có dòng nên phải thêm, các lần sau thì sửa.
+7. **Trigger là gì?** Là hàm tự chạy khi có sự kiện trên bảng. Ở đây `on_auth_user_created` chạy sau mỗi lần thêm user mới để tạo hồ sơ (xem 4.3).
+8. **Xóa tài khoản thì dữ liệu ra sao?** Mọi bảng có `user_id references auth.users(id) on delete cascade`, nên xóa user thì lịch, vụ, tin nhắn, cài đặt và hồ sơ bị xóa theo, không để lại dữ liệu mồ côi.
+9. **Chỉ mục `schedules_user_series` để làm gì?** Giúp tìm các dòng cùng `series_id` của một người mà không phải quét cả bảng. Là chỉ mục "có điều kiện" (`where series_id is not null`), nên lịch lẻ không làm nó phình ra.
+10. **Sao phải tải từng trang 1000 dòng?** Supabase chỉ trả tối đa 1000 dòng mỗi lần và không báo gì khi bị cắt. `SupabaseStore._all` dùng `range(từ, đến)` lặp tới khi trang trả về ít hơn 1000 dòng, nên không mất lịch khi người dùng có nhiều dòng.
+11. **Sao dùng Edge Function cho AI?** Khóa Gemini là bí mật, để trong app thì bị giải nén ra được. Edge Function chạy trên máy chủ, cất khóa trong Secrets, kiểm tra người gọi đã đăng nhập rồi mới hỏi Gemini; app chỉ gọi hàm.
+12. **App có dùng được khi mất mạng không?** Không có chế độ offline: mọi dữ liệu nằm trên Supabase, mất mạng thì app báo lỗi tiếng Việt kèm nút Thử lại và không làm mất nội dung đang nhập. Riêng các nhắc lịch đã đặt vào hệ điều hành thì vẫn kêu vì là thông báo cục bộ.
 
 ## 5. Lớp model
 

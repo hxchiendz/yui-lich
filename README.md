@@ -26,7 +26,7 @@ Toàn bộ sơ đồ nằm trong **[SO_DO_DO_AN.md](SO_DO_DO_AN.md)** (GitHub t�
 1. Kiến trúc tổng quan: App ↔ Supabase (Auth, Database có RLS, Edge Function `ai-schedule`) ↔ Gemini; API ngày lễ; thông báo trên máy.
 2. Luồng màn hình.
 3. Luồng "Nhờ Yui" (chọn nhanh hoặc gõ → Edge Function → Gemini → thẻ đề xuất → Lưu).
-4. Dữ liệu (4 bảng, quan hệ, cột chính).
+4. Database (5 bảng, quan hệ, RLS, trigger, 5 lệnh SQL mẫu, 12 câu hỏi về database): xem mục 4 của `SO_DO_DO_AN.md`.
 5. Lớp model (`ScheduleItem`, `Remindable`, `AppStore`).
 6. Cây thư mục theo thứ tự nên đọc, mỗi file một dòng "làm gì · Lesson nào".
 7. Bảng tính năng → Lesson → file.
