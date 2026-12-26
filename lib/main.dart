@@ -86,6 +86,8 @@ class _YuiAppState extends State<YuiApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      // Android 12+ mặc định có hiệu ứng giãn khi cuộn quá đầu/cuối; tắt đi cho mượt và gọn.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(overscroll: false),
       title: 'Yui Lịch',
       theme: theme(Brightness.light),
       darkTheme: theme(Brightness.dark),
