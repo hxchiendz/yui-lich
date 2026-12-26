@@ -37,7 +37,7 @@ Toàn bộ sơ đồ nằm trong **[SO_DO_DO_AN.md](SO_DO_DO_AN.md)** (GitHub t�
 
 ```
 lib/main.dart, config.dart, links.dart
-lib/models/     schedule_item, work_case, holiday (+ holiday.g.dart)
+lib/models/     schedule_item, work_case, profile, holiday (+ holiday.g.dart)
 lib/data/       app_store, memory_store, supabase_store
 lib/services/   reminders, eta, yui_says, assistant, holidays, backup, quick_pick
 lib/screens/    a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/

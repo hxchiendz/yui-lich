@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/app_store.dart';
 import '../../data/supabase_store.dart';
 import '../../models/holiday.dart';
+import '../../models/profile.dart';
 import '../../models/schedule_item.dart';
 import '../../models/work_case.dart';
 import '../../services/assistant.dart';
@@ -39,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<ScheduleItem> schedules = [];
   List<WorkCase> cases = [];
   List<Holiday> holidays = []; // tải 1 lần khi mở màn, giữ trong bộ nhớ
+  Profile profile = const Profile();
 
   @override
   void initState() {
@@ -60,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final c = await widget.store.loadCases();
       // Chỉ tải cài đặt lần đầu, để lần tải lại không ghi đè thay đổi người dùng vừa chọn.
       final settings = loaded ? null : await widget.store.loadSettings();
+      if (!loaded) profile = await widget.store.loadProfile().catchError((_) => const Profile()); // lỗi hồ sơ không chặn app
       if (!mounted) return;
       setState(() {
         schedules = s;
@@ -91,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
     return IndexedStack(index: tab, children: [
-      CalendarScreen(store: widget.store, assistant: widget.assistant, items: schedules, onChanged: load, loading: loading, holidays: holidays),
+      CalendarScreen(store: widget.store, assistant: widget.assistant, greetingName: profile.firstName, items: schedules, onChanged: load, loading: loading, holidays: holidays),
       WorkScreen(store: widget.store, cases: cases, onChanged: load, loading: loading),
       SettingsScreen(
         store: widget.store,
@@ -100,6 +103,8 @@ class _HomeScreenState extends State<HomeScreen> {
         items: schedules,
         onChanged: load,
         email: widget.email,
+        profile: profile,
+        onProfile: (p) => setState(() => profile = p),
         onSignOut: widget.onSignOut == null
             ? null
             : () async {

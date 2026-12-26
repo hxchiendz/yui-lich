@@ -1,12 +1,16 @@
 // Kho dữ liệu trong bộ nhớ, có dữ liệu mẫu quanh ngày hôm nay. Dùng cho DEMO và test.
 // Kiến thức: Lesson 3 (kế thừa/implements abstract class, async), Lesson 2 (List).
+import '../models/profile.dart';
 import '../models/schedule_item.dart';
 import '../models/work_case.dart';
 import 'app_store.dart';
 
 class MemoryStore implements AppStore {
   MemoryStore({bool withSample = false}) {
-    if (withSample) _addSample();
+    if (withSample) {
+      _addSample();
+      _profile = const Profile(fullName: 'Trần Văn Minh', studentId: '2380000000');
+    }
   }
 
   /// Nếu đặt, mọi thao tác ghi sẽ ném lỗi này (để test lỗi mạng).
@@ -15,6 +19,7 @@ class MemoryStore implements AppStore {
   final _schedules = <ScheduleItem>[];
   final _cases = <WorkCase>[];
   var _settings = const UserSettings();
+  var _profile = const Profile();
   var _nextId = 1;
 
   String _newId() => 'id${_nextId++}';
@@ -149,5 +154,14 @@ class MemoryStore implements AppStore {
   Future<void> saveSettings(UserSettings settings) async {
     _check();
     _settings = settings;
+  }
+
+  @override
+  Future<Profile> loadProfile() async => _profile;
+
+  @override
+  Future<void> saveProfile(Profile profile) async {
+    _check();
+    _profile = profile;
   }
 }

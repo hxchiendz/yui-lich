@@ -1,4 +1,4 @@
-// Màn đăng nhập / đăng ký bằng email + mật khẩu qua Supabase Auth. Yui nhìn theo con trỏ, nhắm mắt khi gõ mật khẩu.
+// Màn đăng nhập bằng email + mật khẩu qua Supabase Auth. Yui nhìn theo con trỏ, nhắm mắt khi gõ mật khẩu.
 // Kiến thức: Lesson 5 (StatefulWidget, setState, vòng đời dispose, Navigator), Lesson 3 (async/await), Lesson 4 (Column), Lesson 6 (chạm, di chuyển).
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/supabase_store.dart';
 import 'password_field.dart';
 import 'reset_password_screen.dart';
+import 'signup_screen.dart';
 import 'yui_face.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -49,7 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Đang gõ email: Yui nhìn xuống và liếc dần từ trái sang phải theo chữ.
   void lookAtTyping(String text) => setState(() => look = Offset((text.length / 14 - 1).clamp(-1.0, 1.0), 0.8));
 
-  Future<void> submit({required bool signUp}) async {
+  Future<void> submit() async {
     final mail = email.text.trim();
     if (mail.isEmpty || password.text.isEmpty) {
       setState(() {
@@ -65,20 +66,23 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     try {
       final auth = Supabase.instance.client.auth;
-      if (signUp) {
-        final res = await auth.signUp(email: mail, password: password.text);
-        if (!mounted) return;
-        if (res.session == null) {
-          setState(() => info = 'Hãy mở email xác nhận và bấm vào liên kết. Trang mở ra có báo lỗi cũng không sao, quay lại đây bấm Đăng nhập.');
-        }
-      } else {
-        await auth.signInWithPassword(email: mail, password: password.text);
-        // Đăng nhập xong, main.dart tự chuyển sang màn chính (lắng nghe onAuthStateChange).
-      }
+      await auth.signInWithPassword(email: mail, password: password.text);
+      // Đăng nhập xong, main.dart tự chuyển sang màn chính (lắng nghe onAuthStateChange).
     } catch (e) {
       if (mounted) setState(() => error = describeError(e));
     }
     if (mounted) setState(() => busy = false);
+  }
+
+  /// Mở màn đăng ký. Đăng ký xong mà chưa có phiên thì nhận lại email để điền sẵn và nhắc xác nhận email.
+  Future<void> openSignUp() async {
+    final mail = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const SignUpScreen()));
+    if (mail == null || !mounted) return;
+    setState(() {
+      email.text = mail;
+      info = 'Hãy mở email xác nhận rồi quay lại đăng nhập.';
+      error = '';
+    });
   }
 
   void forgotPassword() {
@@ -124,7 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       focusNode: passwordFocus,
                       hidden: hidden,
                       onToggle: () => setState(() => hidden = !hidden),
-                      onSubmitted: () => busy ? null : submit(signUp: false),
+                      onSubmitted: () => busy ? null : submit(),
                     ),
                     Align(
                       alignment: Alignment.centerRight,
@@ -134,11 +138,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (info.isNotEmpty) Text(info, style: TextStyle(color: scheme.primary)),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: busy ? null : () => submit(signUp: false),
+                      onPressed: busy ? null : submit,
                       child: busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Đăng nhập'),
                     ),
                     const SizedBox(height: 8),
-                    OutlinedButton(onPressed: busy ? null : () => submit(signUp: true), child: const Text('Đăng ký')),
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      const Text('Chưa có tài khoản?'),
+                      TextButton(key: const Key('openSignUp'), onPressed: busy ? null : openSignUp, child: const Text('Đăng ký', style: TextStyle(fontWeight: FontWeight.bold))),
+                    ]),
                   ],
                 ),
               ),

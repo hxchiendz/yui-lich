@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 class PasswordField extends StatelessWidget {
-  const PasswordField({super.key, required this.controller, required this.hidden, required this.onToggle, this.focusNode, this.label = 'Mật khẩu', this.onSubmitted});
+  const PasswordField({super.key, required this.controller, required this.hidden, required this.onToggle, this.focusNode, this.label = 'Mật khẩu', this.onSubmitted, this.errorText});
 
   final TextEditingController controller;
   final bool hidden;
@@ -11,6 +11,7 @@ class PasswordField extends StatelessWidget {
   final FocusNode? focusNode;
   final String label;
   final VoidCallback? onSubmitted;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +23,7 @@ class PasswordField extends StatelessWidget {
       enableSuggestions: false,
       decoration: InputDecoration(
         labelText: label,
+        errorText: errorText,
         border: const OutlineInputBorder(),
         suffixIcon: IconButton(
           tooltip: hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',

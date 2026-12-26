@@ -26,11 +26,11 @@ Thư viện ngoài chỉ gồm `supabase_flutter`, `flutter_local_notifications`
 Chi tiết, kèm sơ đồ và mô tả từng file: `SO_DO_DO_AN.md`.
 ```
 lib/main.dart, config.dart, links.dart
-lib/models/      schedule_item (abstract ScheduleItem + 4 lớp con + mixin Remindable), work_case, holiday (+ holiday.g.dart)
+lib/models/      schedule_item (abstract ScheduleItem + 4 lớp con + mixin Remindable), work_case, profile, holiday (+ holiday.g.dart)
 lib/data/        app_store (abstract), memory_store (dữ liệu mẫu cho DEMO và test), supabase_store
 lib/services/    reminders, eta, yui_says, assistant, holidays, backup, quick_pick
 lib/screens/
-  a_dang_nhap/   login_screen, password_field, reset_password_screen, yui_face
+  a_dang_nhap/   login_screen, signup_screen, password_field, reset_password_screen, yui_face
   b_lich/        home_screen, calendar_screen, schedule_form, search_screen
   c_nho_yui/     assistant_screen, quick_pick_bar
   d_cong_viec/   work_screen, case_detail_screen

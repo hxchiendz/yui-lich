@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/profile.dart';
 import '../models/schedule_item.dart';
 import '../models/work_case.dart';
 import 'app_store.dart';
@@ -120,5 +121,17 @@ class SupabaseStore implements AppStore {
   Future<void> saveSettings(UserSettings settings) async {
     // upsert cần user_id trong dữ liệu để biết dòng nào trùng khóa chính; RLS vẫn ép user_id = người đăng nhập.
     await db.from('user_settings').upsert({'user_id': db.auth.currentUser!.id, ...settings.toMap()});
+  }
+
+  @override
+  Future<Profile> loadProfile() async {
+    final row = await db.from('profiles').select().maybeSingle(); // RLS: chỉ thấy dòng của mình
+    return row == null ? const Profile() : Profile.fromMap(row);
+  }
+
+  @override
+  Future<void> saveProfile(Profile profile) async {
+    // Không insert: hồ sơ do trigger tạo lúc đăng ký. Chỉ update dòng có id = người đang đăng nhập.
+    await db.from('profiles').update({...profile.toMap(), 'updated_at': DateTime.now().toUtc().toIso8601String()}).eq('id', db.auth.currentUser!.id);
   }
 }

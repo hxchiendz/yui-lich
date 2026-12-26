@@ -18,7 +18,7 @@ import '../a_dang_nhap/yui_face.dart';
 import '../chung/yui_lottie.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key, required this.store, required this.assistant, required this.items, required this.onChanged, this.loading = false, this.holidays = const []});
+  const CalendarScreen({super.key, required this.store, required this.assistant, required this.items, required this.onChanged, this.loading = false, this.holidays = const [], this.greetingName = ''});
 
   final AppStore store;
   final Assistant assistant;
@@ -26,6 +26,7 @@ class CalendarScreen extends StatefulWidget {
   final VoidCallback onChanged; // báo cho màn chính tải lại
   final bool loading;
   final List<Holiday> holidays;
+  final String greetingName; // trống thì không hiện lời chào
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -364,7 +365,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text('Yui Lịch'),
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Yui Lịch'),
+          if (widget.greetingName.isNotEmpty) Text('Chào ${widget.greetingName}', key: const Key('greeting'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+        ]),
         actions: [IconButton(tooltip: 'Tìm kiếm', onPressed: openSearch, icon: const Icon(Icons.search))],
       ),
       floatingActionButton: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [

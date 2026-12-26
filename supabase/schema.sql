@@ -70,3 +70,31 @@ grant select, insert, update, delete
 -- Đợt 2 (ĐÃ áp dụng): các lịch tạo cùng lúc bằng "lặp hằng tuần" có chung series_id. null = lịch lẻ.
 alter table public.schedules add column series_id uuid;
 create index schedules_user_series on public.schedules(user_id, series_id) where series_id is not null;
+
+-- Đợt 4 (ĐÃ áp dụng 26/12/2026): hồ sơ người dùng, tự tạo khi đăng ký.
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null default '' check (char_length(full_name) <= 80),
+  student_id text not null default '' check (char_length(student_id) <= 20),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+create policy profiles_select_own on public.profiles for select to authenticated using ((select auth.uid()) = id);
+create policy profiles_update_own on public.profiles for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+grant select, update (full_name, student_id, updated_at) on public.profiles to authenticated;
+
+-- Trigger: đăng ký xong thì tạo hồ sơ từ họ tên / MSSV gửi kèm lúc signUp (data: {full_name, student_id}).
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, full_name, student_id)
+  values (new.id,
+          left(coalesce(new.raw_user_meta_data->>'full_name', ''), 80),
+          left(coalesce(new.raw_user_meta_data->>'student_id', ''), 20));
+  return new;
+end $$;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+insert into public.profiles (id) select id from auth.users on conflict do nothing;

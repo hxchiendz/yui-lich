@@ -2,6 +2,7 @@
 // Kiến thức: Lesson 3 (abstract class, Future/async), Lesson 2 (enum, List).
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 
+import '../models/profile.dart';
 import '../models/schedule_item.dart';
 import '../models/work_case.dart';
 
@@ -60,4 +61,8 @@ abstract class AppStore {
 
   Future<UserSettings> loadSettings();
   Future<void> saveSettings(UserSettings settings);
+
+  /// Hồ sơ của người đang đăng nhập (database tự tạo khi đăng ký, nên chỉ đọc và sửa).
+  Future<Profile> loadProfile();
+  Future<void> saveProfile(Profile profile);
 }

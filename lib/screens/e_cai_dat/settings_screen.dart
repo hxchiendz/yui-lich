@@ -5,18 +5,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_store.dart';
 import '../../data/supabase_store.dart';
+import '../../models/profile.dart';
 import '../../models/schedule_item.dart';
 import '../../services/backup.dart';
 import 'links_screen.dart';
 import '../chung/ui.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.store, required this.settings, required this.onSettings, required this.items, required this.onChanged, this.email, this.onSignOut});
+  const SettingsScreen({super.key, required this.store, required this.settings, required this.onSettings, required this.items, required this.onChanged, this.email, this.onSignOut, this.profile = const Profile(), this.onProfile});
 
   final AppStore store;
   final List<ScheduleItem> items; // để sao lưu
   final VoidCallback onChanged; // tải lại dữ liệu sau khi khôi phục
   final String? email; // null khi chạy DEMO
+  final Profile profile;
+  final ValueChanged<Profile>? onProfile; // báo màn cha để cập nhật lời chào
   final UserSettings settings;
   final ValueChanged<UserSettings> onSettings;
   final Future<void> Function()? onSignOut; // null khi chạy DEMO
@@ -38,6 +41,59 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) showRetrySnack(context, describeError(e), () => change(next));
     }
     if (mounted) setState(() => saving = false);
+  }
+
+  /// Hộp thoại sửa họ tên và MSSV. Lưu lỗi thì giữ hộp thoại, giữ nội dung và báo kèm nút Thử lại.
+  Future<void> editProfile() async {
+    var name = widget.profile.fullName, sid = widget.profile.studentId; // không dùng controller: dispose khi hộp thoại còn đang đóng sẽ báo lỗi
+    var saving = false;
+    String error = '';
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: const Text('Sửa hồ sơ'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextFormField(key: const Key('profileName'), initialValue: name, onChanged: (v) => name = v, decoration: const InputDecoration(labelText: 'Họ tên', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              TextFormField(key: const Key('profileId'), initialValue: sid, onChanged: (v) => sid = v, decoration: const InputDecoration(labelText: 'MSSV', border: OutlineInputBorder())),
+              if (saving) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
+              if (error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error, style: TextStyle(color: Theme.of(ctx).colorScheme.error))),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: saving ? null : () => Navigator.pop(ctx), child: const Text('Hủy')),
+            FilledButton(
+              key: const Key('profileSave'),
+              onPressed: saving
+                  ? null
+                  : () async {
+                      if (name.trim().isEmpty) return setD(() => error = 'Hãy nhập họ tên.');
+                      final next = Profile(fullName: name.trim(), studentId: sid.trim());
+                      setD(() {
+                        saving = true;
+                        error = '';
+                      });
+                      try {
+                        await widget.store.saveProfile(next);
+                        widget.onProfile?.call(next);
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      } catch (e) {
+                        if (ctx.mounted) {
+                          setD(() {
+                            saving = false;
+                            error = '${describeError(e)} Bấm Thử lại.';
+                          });
+                        }
+                      }
+                    },
+              child: Text(error.isEmpty ? 'Lưu' : 'Thử lại'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Hộp thoại hiện chuỗi JSON sao lưu, có nút Sao chép.
@@ -151,6 +207,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           if (saving) const LinearProgressIndicator(),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.account_circle, size: 40),
+              title: Text(widget.profile.fullName.isEmpty ? 'Chưa có họ tên' : widget.profile.fullName, key: const Key('profileTitle')),
+              subtitle: Text(['MSSV: ${widget.profile.studentId.isEmpty ? 'chưa có' : widget.profile.studentId}', if (widget.email != null) widget.email!].join('\n')),
+              isThreeLine: widget.email != null,
+              trailing: IconButton(key: const Key('editProfile'), tooltip: 'Sửa hồ sơ', onPressed: editProfile, icon: const Icon(Icons.edit)),
+            ),
+          ),
+          const SizedBox(height: 16),
           Text('Giao diện', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           SegmentedButton<String>(

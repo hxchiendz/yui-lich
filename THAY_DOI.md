@@ -2,6 +2,22 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 26/12/2026 — Đợt 4 (YEU_CAU_4), mục A: đăng ký và hồ sơ
+
+### Thêm
+- `lib/models/profile.dart`: model `Profile` (họ tên, MSSV), `fromMap`/`toMap` viết tay, `firstName` cho lời chào.
+- `lib/screens/a_dang_nhap/signup_screen.dart`: màn đăng ký, hàm thuần `validateSignUp`, gửi họ tên/MSSV qua `data` của `signUp`.
+- `test/a_dang_nhap/dang_ky_ho_so_test.dart`: test form đăng ký, `Profile`, lưu hồ sơ, thẻ Hồ sơ, lời chào.
+
+### Sửa
+- `lib/data/app_store.dart`, `memory_store.dart`, `supabase_store.dart`: thêm `loadProfile`/`saveProfile` (Supabase chỉ `update` dòng của mình, không insert vì trigger đã tạo).
+- `lib/screens/a_dang_nhap/login_screen.dart`: bỏ nút Đăng ký phụ, thay bằng dòng "Chưa có tài khoản? Đăng ký"; đăng ký xong chưa có phiên thì điền sẵn email và nhắc xác nhận.
+- `lib/screens/a_dang_nhap/password_field.dart`: thêm `errorText`.
+- `lib/screens/b_lich/home_screen.dart`, `calendar_screen.dart`: tải hồ sơ cùng lần đầu, hiện "Chào {tên}" dưới tiêu đề.
+- `lib/screens/e_cai_dat/settings_screen.dart`: thẻ Hồ sơ đầu trang + hộp thoại Sửa hồ sơ (đang lưu, lỗi kèm Thử lại).
+- `supabase/schema.sql`: phần `profiles` do app chat thêm, commit cùng đợt (không đổi gì).
+- `SO_DO_DO_AN.md`, `CLAUDE.md`, `README.md`: thêm `profile.dart`, `signup_screen.dart` vào cây thư mục.
+
 ## 26/12/2026 — Đợt cuối (YEU_CAU_FINAL): git, sắp xếp thư mục, chọn nhanh, sơ đồ, GitHub
 
 ### Chuyển chỗ (chỉ đổi đường dẫn và import, không đổi logic)
