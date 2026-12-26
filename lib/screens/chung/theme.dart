@@ -86,3 +86,6 @@ ThemeData buildTheme(Color seed, Brightness b) {
     appBarTheme: AppBarTheme(systemOverlayStyle: b == Brightness.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light),
   );
 }
+
+/// Màu vạch "bây giờ" trên trục thời gian: đỏ, đủ sáng để thấy rõ ở cả nền sáng và tối.
+Color nowLineColor(Brightness b) => b == Brightness.dark ? const Color(0xffff6b6b) : const Color(0xffd32f2f);
