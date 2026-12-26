@@ -2,10 +2,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yui_lich/screens/login_screen.dart';
-import 'package:yui_lich/screens/password_field.dart';
-import 'package:yui_lich/screens/reset_password_screen.dart';
-import 'package:yui_lich/screens/yui_face.dart';
+import 'package:yui_lich/screens/a_dang_nhap/login_screen.dart';
+import 'package:yui_lich/screens/a_dang_nhap/password_field.dart';
+import 'package:yui_lich/screens/a_dang_nhap/reset_password_screen.dart';
+import 'package:yui_lich/screens/a_dang_nhap/yui_face.dart';
 
 void main() {
   YuiFace face(WidgetTester t) => t.widget<YuiFace>(find.byType(YuiFace));

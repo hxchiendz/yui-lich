@@ -1,9 +1,13 @@
-// Hàm dùng chung cho các test giao diện của đợt 2.
+// Hàm và dữ liệu dùng chung cho các test (lịch mẫu, mở app 360 px, bấm theo key, giả lập trợ lý).
+import 'dart:ui' show AccessibilityFeatures;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yui_lich/data/memory_store.dart';
 import 'package:yui_lich/main.dart';
+import 'package:yui_lich/models/schedule_item.dart';
+import 'package:yui_lich/screens/chung/ui.dart';
 import 'package:yui_lich/services/assistant.dart';
 
 /// Plugin thông báo không có trên máy test: trả về null cho mọi lời gọi.
@@ -61,4 +65,39 @@ Future<void> tapDayItem(WidgetTester tester, String title) async {
 Future<void> swipeDay(WidgetTester tester, {required bool next}) async {
   final y = tester.getCenter(find.text('Không có lịch trong ngày này').first).dy;
   await tester.flingFrom(Offset(next ? 120 : 30, y), Offset(next ? -100 : 300, 0), 1500);
+}
+
+ScheduleItem study(String title, DateTime s, DateTime e, {String id = '', String place = '', String note = ''}) =>
+    StudyEvent(id: id, title: title, place: place, note: note, startsAt: s, endsAt: e);
+ScheduleItem exam(String title, DateTime s, DateTime e) => ExamEvent(title: title, startsAt: s, endsAt: e);
+DateTime t(int d, int h, int m, {int month = 12}) => DateTime(2026, month, d, h, m);
+
+DateTime day(int offset, [int h = 0, int m = 0]) {
+  final n = DateTime.now();
+  return DateTime(n.year, n.month, n.day + offset, h, m);
+}
+
+String heading(DateTime d) => '${weekdayName(d)}, ${fmtDate(d)}';
+
+/// Lịch tạm: ngày `offset` so với hôm nay, giờ cố định.
+ScheduleItem plain(String title, int offset, {int h = 10, ScheduleKind kind = ScheduleKind.personal, String? series}) =>
+    ScheduleItem.create(kind, title: title, startsAt: day(offset, h), endsAt: day(offset, h + 1), seriesId: series);
+
+Future<void> addItem(WidgetTester tester, String title) async {
+  await tester.tap(find.byTooltip('Thêm lịch'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const Key('title')), title);
+  await tapKey(tester, 'save');
+}
+
+ScheduleItem item(String title, DateTime start, {ScheduleKind kind = ScheduleKind.study, int? remind}) =>
+    ScheduleItem.create(kind, title: title, place: 'A2-301', note: 'ghi chú', startsAt: start, endsAt: start.add(const Duration(hours: 2)), remindMinutes: remind);
+
+/// Giả lập "giảm chuyển động" của hệ thống.
+class NoMotion implements AccessibilityFeatures {
+  const NoMotion();
+  @override
+  bool get disableAnimations => true;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => false;
 }
