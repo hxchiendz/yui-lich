@@ -190,7 +190,7 @@ Ghi ngày 26/12/2026. Mỗi mục có commit riêng, xem `git log --oneline`; da
 | `flutter test` (lần cuối) | `All tests passed!` **129 test** (109 cũ + 8 logic quick_pick + 8 giao diện chọn nhanh + 4 yuiSays xem ngày lễ) |
 | `dart run build_runner build --delete-conflicting-outputs` | thành công, `wrote 0 outputs` |
 | `flutter build apk --debug --dart-define=DEMO=true`, `adb install -r` | thành công; chụp 34, 35, 36 |
-| `flutter build apk --debug` (bản Supabase), `adb install -r` | `Success`, **không** chạy `pm clear`; mở lại vào thẳng màn chính, phiên đăng nhập còn, tiến trình app đang chạy, không có `AndroidRuntime` lỗi |
+| `flutter build apk --debug` (bản Supabase), `adb install -r` (chạy lại sau commit link GitHub nên bản cài đã có 11 link) | `Success`, **không** chạy `pm clear`; mở lại vào thẳng màn chính, phiên đăng nhập còn, tiến trình app đang chạy, không có `AndroidRuntime` lỗi |
 | `npx @mermaid-js/mermaid-cli` cho 5 sơ đồ Mermaid | cả 5 vẽ ra được, không lỗi cú pháp |
 
 ### GitHub (mục G, H)
@@ -198,7 +198,7 @@ Ghi ngày 26/12/2026. Mỗi mục có commit riêng, xem `git log --oneline`; da
 - **H1:** kiểm toàn bộ lịch sử trước khi đẩy: `git log --all --name-only` không có file nào trong danh sách bỏ qua; `git grep` tìm khóa bí mật trong mọi commit không ra gì.
 - **H3:** `gh auth status` đã đăng nhập sẵn (tài khoản `hxchiendz`); `gh repo create yui-lich --public --source . --remote origin --push` thành công, tên `yui-lich` không bị trùng. Repo: https://github.com/hxchiendz/yui-lich (công khai).
 - **H4:** thêm "Mã nguồn trên GitHub" vào `lib/links.dart` (màn Liên kết có 11 link, test đã sửa theo), README, file này; analyze + test qua; commit `docs: thêm link repo GitHub` rồi `git push`.
-- **H5 (đã kiểm một phần):** qua `gh api`: repo ở chế độ `public`, nhánh `main` có đủ **12 commit** (đúng số `git log --oneline`; commit cuối là commit link repo ở H4, kiểm lại bên dưới), cây file trên GitHub không có `tham_khao/`, `PROMPT*`, `YEU_CAU*`, ảnh `15_giu_phien_dang_nhap.png`. **Chưa tự mở trang web** nên chưa thấy tận mắt sơ đồ Mermaid được GitHub vẽ (Mermaid được vẽ ở trình duyệt); 5 sơ đồ đã vẽ được bằng `mermaid-cli` nên cú pháp đúng. Chiến mở `SO_DO_DO_AN.md` trên GitHub để xem.
+- **H5 (đã kiểm một phần):** qua `gh api`: repo ở chế độ `public`, nhánh `main` có đủ commit, đúng số `git log --oneline` (12 sau lần đẩy đầu, thêm commit link ở H4 sau đó), cây file trên GitHub không có `tham_khao/`, `PROMPT*`, `YEU_CAU*`, ảnh `15_giu_phien_dang_nhap.png`. **Chưa tự mở trang web** nên chưa thấy tận mắt sơ đồ Mermaid được GitHub vẽ (Mermaid được vẽ ở trình duyệt); 5 sơ đồ đã vẽ được bằng `mermaid-cli` nên cú pháp đúng. Chiến mở `SO_DO_DO_AN.md` trên GitHub để xem.
 - Email trong commit là email `git config` sẵn có của máy (hiện công khai trong lịch sử commit của repo công khai). Muốn ẩn thì đổi sang địa chỉ `noreply` của GitHub trước khi commit tiếp; lịch sử cũ không sửa (đề cấm `rebase`/`--amend`).
 
 ### Chưa kiểm tra / còn hạn chế (đợt cuối)
