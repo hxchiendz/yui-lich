@@ -6,6 +6,7 @@ import '../../data/app_store.dart';
 import '../../data/supabase_store.dart';
 import '../../models/work_case.dart';
 import 'case_detail_screen.dart';
+import '../chung/theme.dart';
 import '../chung/ui.dart';
 
 class WorkScreen extends StatefulWidget {
@@ -49,12 +50,15 @@ class _WorkScreenState extends State<WorkScreen> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => openCase(c),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
+        // Viền trái dày 4 theo trạng thái (đỏ chưa xem, vàng đang xử lý, xanh đã đóng); chấm giữ lại để không chỉ dựa vào màu viền.
+        child: Container(
+          key: Key('caseBorder${c.id}'),
+          decoration: BoxDecoration(border: Border(left: BorderSide(color: dotColor(c), width: 4))),
+          padding: const EdgeInsets.all(Space.md),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Container(width: 12, height: 12, decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor(c))),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(child: Text(c.driver, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
               if (c.isPriority)
                 Container(
@@ -87,7 +91,7 @@ class _WorkScreenState extends State<WorkScreen> {
       appBar: AppBar(backgroundColor: Colors.transparent, title: const Text('Công việc')),
       floatingActionButton: FloatingActionButton.extended(heroTag: 'workFab', tooltip: 'Tạo vụ mới', onPressed: newCase, icon: const Icon(Icons.add), label: const Text('Tạo vụ')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, 88),
         children: [
           if (widget.loading) const LinearProgressIndicator(),
           SegmentedButton<bool>(
@@ -96,6 +100,7 @@ class _WorkScreenState extends State<WorkScreen> {
               ButtonSegment(value: false, label: Text('Đã đóng (${widget.cases.length - openCount})', maxLines: 1, overflow: TextOverflow.ellipsis)),
             ],
             selected: {showOpen},
+            style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, 48))),
             onSelectionChanged: (s) => setState(() => showOpen = s.first),
           ),
           const SizedBox(height: 8),

@@ -8,6 +8,7 @@ import '../../data/supabase_store.dart';
 import '../../models/profile.dart';
 import '../../models/schedule_item.dart';
 import '../../services/backup.dart';
+import '../chung/theme.dart';
 import '../chung/ui.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -55,7 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               TextFormField(key: const Key('profileName'), initialValue: name, onChanged: (v) => name = v, decoration: const InputDecoration(labelText: 'Họ tên', border: OutlineInputBorder())),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.md),
               TextFormField(key: const Key('profileId'), initialValue: sid, onChanged: (v) => sid = v, decoration: const InputDecoration(labelText: 'MSSV', border: OutlineInputBorder())),
               if (saving) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
               if (error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error, style: TextStyle(color: Theme.of(ctx).colorScheme.error))),
@@ -195,76 +196,110 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// Nhóm cài đặt: tiêu đề nhỏ phía trên, nội dung nằm trong một thẻ.
+  Widget group(String title, List<Widget> children) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.fromLTRB(Space.xs, Space.xl, 0, Space.sm), child: Text(title, style: TextStyle(fontSize: Sizes.caption, fontWeight: FontWeight.w700, color: scheme.onSurfaceVariant))),
+      Card(child: Padding(padding: const EdgeInsets.symmetric(vertical: Space.xs), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))),
+    ]);
+  }
+
+  /// Một dòng: icon bên trái, mũi tên bên phải (khi chạm được).
+  Widget row(IconData icon, String title, String subtitle, VoidCallback? onTap) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: onTap == null ? null : const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+  }
+
+  /// Hỏi lại trước khi đăng xuất.
+  Future<void> askSignOut() async {
+    final ok = await confirm(context, 'Đăng xuất', 'Đăng xuất khỏi tài khoản này? Lịch đã lưu vẫn còn trên máy chủ, nhắc đã đặt sẽ bị hủy.', yes: 'Đăng xuất');
+    if (ok && mounted) await widget.onSignOut?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final s = widget.settings;
+    final sectionPad = const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.md);
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(backgroundColor: Colors.transparent, title: const Text('Cài đặt')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xl),
         children: [
           if (saving) const LinearProgressIndicator(),
-          Card(
-            child: ListTile(
+          group('Hồ sơ', [
+            ListTile(
               leading: const Icon(Icons.account_circle, size: 40),
               title: Text(widget.profile.fullName.isEmpty ? 'Chưa có họ tên' : widget.profile.fullName, key: const Key('profileTitle')),
               subtitle: Text(['MSSV: ${widget.profile.studentId.isEmpty ? 'chưa có' : widget.profile.studentId}', if (widget.email != null) widget.email!].join('\n')),
               isThreeLine: widget.email != null,
               trailing: IconButton(key: const Key('editProfile'), tooltip: 'Sửa hồ sơ', onPressed: editProfile, icon: const Icon(Icons.edit)),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text('Giao diện', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'system', label: Text('Hệ thống', maxLines: 1), icon: Icon(Icons.brightness_auto)),
-              ButtonSegment(value: 'light', label: Text('Sáng', maxLines: 1), icon: Icon(Icons.light_mode)),
-              ButtonSegment(value: 'dark', label: Text('Tối', maxLines: 1), icon: Icon(Icons.dark_mode)),
-            ],
-            selected: {s.theme},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) => change(s.copyWith(theme: v.first)),
-          ),
-          const SizedBox(height: 24),
-          Text('Màu chủ đạo', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Wrap(spacing: 12, runSpacing: 12, children: [
-            for (final e in themeColors.entries)
-              Semantics(
-                button: true,
-                selected: s.color == e.value,
-                label: 'Màu ${e.key}',
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => change(s.copyWith(color: e.value)),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(color: Color(e.value), shape: BoxShape.circle, border: Border.all(color: s.color == e.value ? scheme.onSurface : Colors.transparent, width: 3)),
-                    child: s.color == e.value ? const Icon(Icons.check, color: Colors.white) : null,
+          ]),
+          group('Giao diện', [
+            Padding(
+              padding: sectionPad,
+              child: SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'system', label: Text('Hệ thống', maxLines: 1), icon: Icon(Icons.brightness_auto)),
+                  ButtonSegment(value: 'light', label: Text('Sáng', maxLines: 1), icon: Icon(Icons.light_mode)),
+                  ButtonSegment(value: 'dark', label: Text('Tối', maxLines: 1), icon: Icon(Icons.dark_mode)),
+                ],
+                selected: {s.theme},
+                showSelectedIcon: false,
+                style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, 48))),
+                onSelectionChanged: (v) => change(s.copyWith(theme: v.first)),
+              ),
+            ),
+            Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.sm), child: Text('Màu chủ đạo', style: Theme.of(context).textTheme.titleMedium)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+              child: Wrap(spacing: Space.md, runSpacing: Space.md, children: [
+                for (final e in themeColors.entries)
+                  Semantics(
+                    button: true,
+                    selected: s.color == e.value,
+                    label: 'Màu ${e.key}',
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => change(s.copyWith(color: e.value)),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(color: Color(e.value), shape: BoxShape.circle, border: Border.all(color: s.color == e.value ? scheme.onSurface : Colors.transparent, width: 3)),
+                        child: s.color == e.value ? const Icon(Icons.check, color: Colors.white) : null,
+                      ),
+                    ),
                   ),
+              ]),
+            ),
+            Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.sm), child: Text('Ảnh nền', style: Theme.of(context).textTheme.titleMedium)),
+            Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md), child: Wrap(spacing: Space.md, runSpacing: Space.md, children: [for (final k in backgrounds.keys) backgroundTile(k)])),
+          ]),
+          group('Dữ liệu', [
+            row(Icons.upload_file, 'Sao lưu lịch', 'Tạo chuỗi JSON để sao chép', backup),
+            row(Icons.download, 'Khôi phục từ JSON', 'Dán chuỗi đã sao lưu, chỉ thêm lịch', saving ? null : restore),
+          ]),
+          if (widget.onSignOut != null)
+            group('Tài khoản', [
+              Padding(
+                padding: sectionPad,
+                child: FilledButton.icon(
+                  key: const Key('signOut'),
+                  style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
+                  onPressed: askSignOut,
+                  icon: const Icon(Icons.logout),
+                  label: const Text('Đăng xuất'),
                 ),
               ),
-          ]),
-          const SizedBox(height: 24),
-          Text('Ảnh nền', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Wrap(spacing: 12, runSpacing: 12, children: [for (final k in backgrounds.keys) backgroundTile(k)]),
-          const SizedBox(height: 24),
-          Text('Dữ liệu', style: Theme.of(context).textTheme.titleMedium),
-          ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.upload_file), title: const Text('Sao lưu lịch'), subtitle: const Text('Tạo chuỗi JSON để sao chép'), onTap: backup),
-          ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.download), title: const Text('Khôi phục từ JSON'), subtitle: const Text('Dán chuỗi đã sao lưu, chỉ thêm lịch'), onTap: saving ? null : restore),
-          const SizedBox(height: 24),
-          if (widget.onSignOut != null)
-            OutlinedButton.icon(
-              key: const Key('signOut'),
-              onPressed: widget.onSignOut,
-              icon: const Icon(Icons.logout),
-              label: const Text('Đăng xuất'),
-            ),
+            ]),
         ],
       ),
     );

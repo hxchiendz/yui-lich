@@ -100,6 +100,7 @@ class _CirclesPainter extends CustomPainter {
   final Animation<double> t;
   final Color color;
 
+  static const _alphas = [.12, .095, .06, .03, .012, 0.0]; // độ đậm từ tâm ra rìa
   // (tâm x, tâm y theo tỉ lệ màn hình, bán kính theo bề rộng, pha)
   static const circles = [(.2, .18, .55, 0.0), (.85, .5, .5, 2.1), (.3, .88, .6, 4.2)];
 
@@ -109,8 +110,11 @@ class _CirclesPainter extends CustomPainter {
       final angle = t.value * 2 * pi + phase;
       final center = Offset(size.width * x + cos(angle) * 30, size.height * y + sin(angle) * 30);
       final radius = size.width * r;
-      final shader = RadialGradient(colors: [color.withValues(alpha: .16), color.withValues(alpha: 0)])
-          .createShader(Rect.fromCircle(center: center, radius: radius));
+      // Nhiều điểm dừng theo đường cong mềm (không tuyến tính) và độ đậm thấp hơn: tránh các vòng tròn đồng tâm lộ ra do màn hình chỉ có 256 mức mỗi màu.
+      final shader = RadialGradient(
+        colors: [for (final a in _alphas) color.withValues(alpha: a)],
+        stops: [for (var i = 0; i < _alphas.length; i++) i / (_alphas.length - 1)],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
       canvas.drawCircle(center, radius, Paint()..shader = shader);
     }
   }

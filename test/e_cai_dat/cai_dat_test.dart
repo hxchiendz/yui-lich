@@ -18,6 +18,8 @@ void main() {
     await tester.pumpAndSettle();
     Future<void> tapText(String t) async {
       await tester.scrollUntilVisible(find.text(t), 200, scrollable: find.byType(Scrollable).first);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -150)); // đưa dòng lên khỏi thanh điều hướng đáy
+      await tester.pumpAndSettle();
       await tester.tap(find.text(t));
       await tester.pumpAndSettle();
     }
