@@ -37,6 +37,15 @@ String fmtDayMonth(DateTime t) => '${two(t.day)}/${two(t.month)}';
 String fmtDateTime(DateTime t) => '${fmtTime(t)} ${fmtDayMonth(t)}';
 String fmtMinutes(int m) => '${two(m ~/ 60)}:${two(m % 60)}';
 
+/// "25 phút", "1 giờ 30 phút", "2 giờ", "3 ngày". Dưới 1 phút ghi "dưới 1 phút".
+String fmtDuration(Duration d) {
+  final m = d.inMinutes;
+  if (m < 1) return 'dưới 1 phút';
+  if (m < 60) return '$m phút';
+  if (m < 24 * 60) return m % 60 == 0 ? '${m ~/ 60} giờ' : '${m ~/ 60} giờ ${m % 60} phút';
+  return '${m ~/ (24 * 60)} ngày';
+}
+
 const weekdayNames = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 String weekdayShort(DateTime d) => weekdayNames[d.weekday - 1];
 
