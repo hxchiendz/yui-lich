@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Yui Lịch (DEMO)", "request": "launch", "type": "dart", "args": ["--dart-define=DEMO=true"] },
+    { "name": "Yui Lịch (Supabase)", "request": "launch", "type": "dart" }
+  ]
+}

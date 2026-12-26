@@ -1,0 +1,94 @@
+# Yui Lịch — app quản lý và tạo lịch (Flutter, Android)
+
+Bài môn Lập trình trên thiết bị di động. Sinh viên: Hà Xuân Chiến, MSSV 2380612351. Trả lời và viết giao diện bằng tiếng Việt.
+
+Sinh viên phải tự giải thích được code trước lớp. Ưu tiên code ngắn, dễ đọc, bám lesson hơn là kiến trúc cầu kỳ.
+
+## Có sẵn, đừng làm lại
+- `lib/config.dart`: URL, khóa công khai Supabase, cờ `demoMode`.
+- `supabase/schema.sql`: 4 bảng + RLS, **đã áp dụng** lên Supabase. Không đổi schema, không tắt RLS, không xin khóa secret. Thấy cần đổi thì ghi vào `KET_QUA.md`.
+- `assets/`: `yui.png`, `mist.jpg`, `dusk.jpg`, `fonts/Roboto-*.ttf` (Regular, Medium 500, Bold 700).
+- `tham_khao/`: code app Yui gốc. Chỉ đọc để lấy phong cách giao diện và cách tính. Không import, không sửa. Phần native, server Python, AI và đọc thông báo điện thoại không mang sang.
+
+## Kỹ thuật được dùng
+Theo lesson của thầy:
+- Lesson 2: class, enum, List, switch, hàm.
+- Lesson 3: abstract class, kế thừa, mixin, null safety, async/await, Future.
+- Lesson 4: Container, Row, Column, Stack, Text, Image, Button, Icon.
+- Lesson 5: StatelessWidget, StatefulWidget, setState, vòng đời, `Navigator.push` / `pop`.
+- Lesson 6: assets trong pubspec, tương tác chạm.
+
+State chỉ dùng `setState` và truyền callback. Không Provider, Riverpod, Bloc, GetX, go_router, code generation.
+Thư viện ngoài chỉ gồm `supabase_flutter`, `flutter_local_notifications`, `timezone`, `flutter_localizations` (SDK). Muốn thêm thì phải nêu lý do trong `KET_QUA.md`.
+Đầu mỗi file trong `lib/` có 1–3 dòng chú thích: file làm gì, dùng kiến thức Lesson nào.
+
+## Cấu trúc
+```
+lib/main.dart                    khởi động, theme, chọn màn đăng nhập hay màn chính
+lib/config.dart                  (có sẵn)
+lib/models/schedule_item.dart    abstract ScheduleItem; StudyEvent, ExamEvent, WorkShift, PersonalEvent kế thừa; mixin Remindable
+lib/models/work_case.dart        WorkCase, CaseMessage
+lib/data/app_store.dart          abstract AppStore
+lib/data/memory_store.dart       dữ liệu mẫu, dùng cho demo và test
+lib/data/supabase_store.dart     đọc/ghi Supabase
+lib/services/reminders.dart      thông báo nhắc lịch
+lib/services/eta.dart            đọc ETA từ tin nhắn
+lib/screens/                     login, home, calendar, schedule_form, work, case_detail, settings
+test/
+```
+
+## Chức năng
+
+### 1. Đăng nhập
+- Email + mật khẩu qua Supabase Auth, có Đăng ký và Đăng xuất, giữ phiên khi mở lại app.
+- Đăng ký xong mà chưa có session thì báo người dùng mở email xác nhận rồi đăng nhập. Lỗi hiện bằng tiếng Việt dễ hiểu.
+- `--dart-define=DEMO=true`: bỏ qua đăng nhập, dùng `MemoryStore` có sẵn dữ liệu mẫu quanh ngày hôm nay.
+
+### 2. Lịch (tab 1)
+- Giống Yui: hàng tháng + hai mũi tên đổi tuần + nút Hôm nay; 7 ô ngày T2→CN có chấm khi có lịch; thẻ "Tiếp theo" có hình Yui; trục thời gian trong ngày. Chạm tên tháng để nhảy tới ngày khác.
+- Nút nổi "+" mở màn thêm lịch. Chạm một mục để sửa, có nút xóa và hỏi lại trước khi xóa.
+- Form: loại (Lịch học, Lịch thi, Ca làm, Cá nhân), tên, phòng/địa điểm, ngày, giờ bắt đầu, giờ kết thúc, ghi chú, nhắc trước (Không, đúng giờ, 5, 15, 30, 60 phút), lặp hằng tuần 1–52 tuần (chỉ khi thêm mới, tạo từng dòng riêng).
+- Giờ kết thúc nhỏ hơn giờ bắt đầu nghĩa là sang hôm sau (ca 21:00–06:00), form ghi rõ "Kết thúc hôm sau". Mục xếp theo ngày bắt đầu. Hai giờ bằng nhau thì báo lỗi.
+- Trùng giờ với mục khác: nêu tên mục bị trùng, hỏi có lưu không. Khi lặp tuần phải kiểm tra mọi tuần. Mục đang sửa không tự trùng với chính nó.
+- Lịch học và thi có nút điền nhanh theo tiết: 1-3, 4-6, 7-9, 7-11, 10-12. Giờ đặt trong một `const` duy nhất, kèm chú thích "giờ tham khảo, kiểm tra lại với lịch của trường": 1-3 06:45–09:00, 4-6 09:20–11:35, 7-9 12:30–14:45, 7-11 12:30–16:35, 10-12 15:05–17:20. Điền xong vẫn sửa tay được.
+
+### 3. Nhắc lịch
+- Đặt trước bằng `flutter_local_notifications`, vẫn báo khi app đã đóng. Xin quyền thông báo trên Android 13+. Sửa hoặc xóa lịch, đóng vụ, đăng xuất thì hủy nhắc tương ứng.
+- Đây là app lịch nên dùng `USE_EXACT_ALARM` (và `SCHEDULE_EXACT_ALARM` với `maxSdkVersion="32"`). Không được phép đặt giờ chính xác thì lùi về chế độ inexact, không để crash.
+- Cấu hình Android đầy đủ: desugaring, quyền INTERNET, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, các receiver của plugin.
+- Android giới hạn số alarm: chỉ đặt 60 mốc gần nhất, đặt lại mỗi lần tải dữ liệu.
+
+### 4. Công việc (tab 2)
+- Danh sách vụ: lọc Đang mở / Đã đóng. Chấm đỏ là chưa xem, vàng là đang xử lý, xanh là đã đóng. Huy hiệu số vụ đang mở trên tab. Vụ có từ khóa ưu tiên (xem regex `priority` trong `tham_khao/main.dart`) có nhãn "Ưu tiên".
+- Tạo vụ: tên tài xế, nguồn (Quo hoặc Google Chat), nội dung dán tay (tối đa 6000 ký tự).
+- Chi tiết vụ: danh sách tin, thêm tin, sửa tóm tắt và người phụ trách, nộp report (ghi giờ lần đầu, bấm lại không ghi đè), đóng vụ, mở lại, xóa. Nộp report và đóng vụ là hai việc độc lập.
+- Tin có "ETA in 25 minutes" hoặc "ETA 18:30" / "ETA 6:30 PM" thì đề xuất giờ để người dùng duyệt trước khi đặt nhắc. Giờ đã qua trong ngày thì hiểu là hôm sau. Có ghi múi giờ khác (PT, CT, ET, UTC) thì không tự đoán, để người dùng chọn giờ. Đóng vụ thì xóa ETA.
+
+### 5. Giao diện
+- Sáng / tối / theo hệ thống; 4 màu chủ đạo và 2 ảnh nền như Yui. Lưu vào `user_settings`, mở lại vẫn còn.
+- Phải đọc rõ ở cả sáng và tối, không tràn khung ở bề rộng 360, kể cả tên dài và cỡ chữ hệ thống lớn.
+
+## Dữ liệu
+- Lưu UTC (`toUtc().toIso8601String()`), hiện giờ địa phương (`toLocal()`).
+- Không gửi `user_id` khi insert, database tự điền. `user_settings` dùng upsert; kiểm tra rằng upsert này chạy thật.
+- Mọi thao tác mạng có trạng thái đang tải, và báo lỗi tiếng Việt kèm nút Thử lại. Lưu thất bại không được làm mất nội dung đang nhập. Sau `await` phải kiểm tra `mounted`.
+
+## Plugin và skill
+Xem `SKILLS.md`. Cái nào máy chưa cài thì bỏ qua và ghi lại, đừng dừng vì nó.
+
+## Quy tắc
+- Chỉ làm trong thư mục này. Không `git push`, không gửi dữ liệu đi nơi khác.
+- Không gõ, lưu hoặc ghi ra mật khẩu. Cần đăng nhập thật thì nhờ Chiến gõ trên máy ảo.
+- Đừng báo "xong" cho việc chưa chạy thử. Chưa kiểm tra được thì ghi là chưa.
+
+## Sau mỗi lần sửa (luôn làm)
+- Giữ thư mục gọn theo cấu trúc trong `CAU_TRUC.md`. File mới đặt đúng thư mục chức năng; file đã sai chỗ thì chuyển và sửa import (không đổi logic khi chuyển).
+- Cập nhật `CAU_TRUC.md` nếu cây thư mục đổi, và ghi một mục vào đầu `THAY_DOI.md`: ngày, file thêm / sửa / chuyển, mỗi file 1 dòng lý do. Chiến dùng file này để review code.
+
+## Xong khi
+1. `flutter analyze` không có lỗi và cảnh báo.
+2. `flutter test` qua: tính trùng giờ, ca qua đêm, lặp tuần, đọc ETA, đổi model ↔ map, thêm/sửa/xóa lịch trên giao diện, tạo và đóng vụ, bề rộng 360.
+3. `flutter run` lên được máy ảo Android, đã thử bản DEMO và tới được màn đăng nhập ở bản Supabase.
+4. Có ảnh chụp máy ảo trong `anh_chup/`: lịch, form thêm, công việc, chi tiết vụ, cài đặt, chế độ tối.
+5. Có `README.md`: cách chạy trong VS Code, các màn hình, bảng "tính năng → lesson → file", câu hỏi thầy có thể hỏi kèm trả lời ngắn.
+6. Có `KET_QUA.md`: phiên bản Flutter, lệnh đã chạy kèm kết quả thật, việc chưa làm được, chỗ làm khác đề bài. Claude ở app chat sẽ đọc file này và code để kiểm tra lại.

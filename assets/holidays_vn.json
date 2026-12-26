@@ -1,0 +1,22 @@
+[
+  {"date":"2026-01-01","localName":"Tết dương lịch","name":"New Year's Day","countryCode":"VN"},
+  {"date":"2026-02-16","localName":"Tết Nguyên đán (29 Tết)","name":"Lunar New Year (eve)","countryCode":"VN"},
+  {"date":"2026-02-17","localName":"Tết Nguyên đán (mùng 1)","name":"Lunar New Year (day 1)","countryCode":"VN"},
+  {"date":"2026-02-18","localName":"Tết Nguyên đán (mùng 2)","name":"Lunar New Year (day 2)","countryCode":"VN"},
+  {"date":"2026-02-19","localName":"Tết Nguyên đán (mùng 3)","name":"Lunar New Year (day 3)","countryCode":"VN"},
+  {"date":"2026-02-20","localName":"Tết Nguyên đán (mùng 4)","name":"Lunar New Year (day 4)","countryCode":"VN"},
+  {"date":"2026-04-26","localName":"Giỗ Tổ Hùng Vương","name":"Hung Kings' Commemoration Day","countryCode":"VN"},
+  {"date":"2026-04-30","localName":"Ngày Giải phóng miền Nam, thống nhất đất nước","name":"Reunification Day","countryCode":"VN"},
+  {"date":"2026-05-01","localName":"Ngày Quốc tế lao động","name":"Labour Day","countryCode":"VN"},
+  {"date":"2026-09-02","localName":"Quốc khánh","name":"National Day","countryCode":"VN"},
+  {"date":"2027-01-01","localName":"Tết dương lịch","name":"New Year's Day","countryCode":"VN"},
+  {"date":"2027-02-05","localName":"Tết Nguyên đán (29 Tết)","name":"Lunar New Year (eve)","countryCode":"VN"},
+  {"date":"2027-02-06","localName":"Tết Nguyên đán (mùng 1)","name":"Lunar New Year (day 1)","countryCode":"VN"},
+  {"date":"2027-02-07","localName":"Tết Nguyên đán (mùng 2)","name":"Lunar New Year (day 2)","countryCode":"VN"},
+  {"date":"2027-02-08","localName":"Tết Nguyên đán (mùng 3)","name":"Lunar New Year (day 3)","countryCode":"VN"},
+  {"date":"2027-02-09","localName":"Tết Nguyên đán (mùng 4)","name":"Lunar New Year (day 4)","countryCode":"VN"},
+  {"date":"2027-04-16","localName":"Giỗ Tổ Hùng Vương","name":"Hung Kings' Commemoration Day","countryCode":"VN"},
+  {"date":"2027-04-30","localName":"Ngày Giải phóng miền Nam, thống nhất đất nước","name":"Reunification Day","countryCode":"VN"},
+  {"date":"2027-05-01","localName":"Ngày Quốc tế lao động","name":"Labour Day","countryCode":"VN"},
+  {"date":"2027-09-02","localName":"Quốc khánh","name":"National Day","countryCode":"VN"}
+]

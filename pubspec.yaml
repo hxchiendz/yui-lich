@@ -1,0 +1,45 @@
+name: yui_lich
+description: "Yui Lịch - app quản lý lịch học, lịch thi, ca làm và công việc."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  flutter_localizations:
+    sdk: flutter
+  supabase_flutter: ^2.0.0
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.0
+  lottie: ^3.8.2
+  dio: ^5.11.1
+  url_launcher: ^6.3.3
+  json_annotation: ^4.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.17.2
+  json_serializable: ^6.15.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/yui.png
+    - assets/mist.jpg
+    - assets/dusk.jpg
+    - assets/holidays_vn.json
+    - assets/lottie/
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
