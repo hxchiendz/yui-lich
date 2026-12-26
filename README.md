@@ -31,7 +31,7 @@ Toàn bộ sơ đồ nằm trong **[SO_DO_DO_AN.md](SO_DO_DO_AN.md)** (GitHub t�
 6. Cây thư mục theo thứ tự nên đọc, mỗi file một dòng "làm gì · Lesson nào".
 7. Bảng tính năng → Lesson → file.
 
-Ảnh chụp máy ảo nằm trong thư mục `anh_chup/` (lịch, form, công việc, chi tiết vụ, cài đặt, chế độ tối, đăng nhập, Nhờ Yui, ngày lễ, sao lưu, Lottie, chọn nhanh).
+Ảnh chụp máy ảo nằm trong thư mục `anh_chup/` (lịch, form, công việc, chi tiết vụ, cài đặt, chế độ tối, đăng nhập, đăng ký, hồ sơ, lời chào, Nhờ Yui, ngày lễ, sao lưu, Lottie, chọn nhanh).
 
 ## Cấu trúc thư mục `lib/`
 

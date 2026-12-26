@@ -210,6 +210,50 @@ Ghi ngày 26/12/2026. Mỗi mục có commit riêng, xem `git log --oneline`; da
 - `CLAUDE.md` mục "Kỹ thuật được dùng" vẫn ghi danh sách thư viện của đợt 1 (chưa nhắc `lottie`, `dio`, `url_launcher`, `json_*`); đề không yêu cầu sửa nên tôi không đụng.
 - Ảnh `anh_chup/15_giu_phien_dang_nhap.png` có lịch thật nên không đưa lên GitHub (nằm trong `.gitignore`).
 
+## 2e. Đợt 4 (YEU_CAU_4.md): database + đăng ký, cuộn mượt, đăng nhập động, bỏ màn Liên kết
+
+Ghi ngày 26/12/2026. Mỗi mục A → F có commit riêng (`git log --oneline`); danh sách file đổi ở `THAY_DOI.md`.
+
+### Công cụ
+- Ponytail: hoạt động (hook của phiên). Superpowers và Karpathy có trong danh sách skill nhưng **tôi không gọi các skill đó**, làm thẳng theo thứ tự A → G. Context7: không có trong phiên.
+
+### Đã làm
+- **A:** `Profile`, `loadProfile`/`saveProfile` (Supabase chỉ `update`), `signup_screen.dart` (kiểm tra 5 lỗi, `signUp(data: {full_name, student_id})`), dòng "Chưa có tài khoản? Đăng ký", thẻ Hồ sơ + hộp thoại sửa trong Cài đặt, "Chào {tên}" ở màn Lịch (ẩn khi chưa có tên). `supabase/schema.sql` (phần `profiles` do app chat thêm) được commit cùng mục này, không sửa gì.
+- **B:** `scrollBehavior: ...copyWith(overscroll: false)` trong `main.dart`; không màn nào tự đặt `physics`. Test bắt được lỗi khi bỏ dòng đó (đã thử).
+- **C:** hướng nhìn của Yui nằm trong `ValueNotifier<Offset>`; con trỏ nhích không còn `setState` cả màn (test kiểm `Element.dirty`). `YuiFace` có chớp mắt 3–6 giây, thở nhẹ, mắt `easeOut` 200 ms; `auth_background.dart` dùng chung cho đăng nhập / đăng ký / quên mật khẩu (3 vòng tròn `RadialGradient` trôi 10 giây, form hiện dần 500 ms, lắc khi lỗi); "giảm chuyển động" thì đứng yên.
+- **D:** xóa `links_screen.dart`, `links.dart`, mục trong Cài đặt, 2 test, `url_launcher` khỏi `pubspec.yaml` và khối `<queries>` https. README có bảng "Liên kết". Gói `url_launcher` vẫn nằm trong `pubspec.lock` vì `supabase_flutter` cần nó (gián tiếp), không còn trong `pubspec.yaml`.
+- **E:** bỏ dòng "Đang chạy chế độ DEMO…"; không còn chữ DEMO nào hiện ra, `demoMode` và `MemoryStore` giữ nguyên.
+- **F:** mục 4 của `SO_DO_DO_AN.md` thành "Database": ER (có `profiles`), bảng RLS, trigger `handle_new_user`, 5 lệnh SQL, 12 câu hỏi. Sơ đồ ER kiểm bằng `mermaid-cli`. Bốn lệnh `supabase_flutter` viết trong tài liệu: ba lệnh đầu và lệnh `update` hồ sơ khớp code; lệnh đếm vụ mở (`count().isFilter`) chỉ viết làm ví dụ, **app chưa dùng**, chỉ kiểm API có trong `postgrest 2.9.2`.
+
+### Lệnh và kết quả thật (đợt 4)
+| Lệnh | Kết quả |
+|---|---|
+| `flutter analyze` (sau mỗi mục và lần cuối) | `No issues found!` |
+| `flutter test` (lần cuối) | `All tests passed!` **143 test** (129 trước đợt 4, bớt 2 test màn Liên kết, thêm 16) |
+| `flutter pub remove url_launcher` | `Changed 1 dependency!` |
+| `npx @mermaid-js/mermaid-cli` cho sơ đồ ER mới | vẽ ra được, không lỗi cú pháp |
+| `flutter build apk --debug --dart-define=DEMO=true`, `adb install -r` | thành công; chụp 41, 42 |
+| `flutter build apk --debug` (bản Supabase), `adb install -r` | `Success`, **không** chạy `pm clear`; mở lên vẫn đăng nhập sẵn (phiên giữ nguyên) |
+
+### Ảnh đợt 4 (`anh_chup/`)
+| Ảnh | Nội dung |
+|---|---|
+| `40_dang_ky.png` | Màn Đăng ký (bản **Supabase**, không phải DEMO: DEMO bỏ qua đăng nhập nên không vào được màn này) |
+| `41_ho_so_cai_dat.png` | Thẻ Hồ sơ đầu tab Cài đặt, không còn dòng DEMO và mục Liên kết (DEMO) |
+| `42_loi_chao.png` | "Chào Minh" dưới tiêu đề Yui Lịch (DEMO) |
+| `43_dang_nhap.png` | Màn đăng nhập mới: nền vòng tròn mờ, dòng "Chưa có tài khoản? Đăng ký" (Supabase, Chiến tự đăng xuất) |
+| `44_yui_nham_mat.png` | Chạm ô mật khẩu, Yui nhắm mắt; **không gõ gì** (Supabase) |
+
+### Chưa kiểm tra / còn hạn chế (đợt 4)
+- **Đăng ký thật chưa thử**: cần Chiến tự gõ mật khẩu. Vì vậy chưa thấy tận mắt `signUp` gửi `data` và trigger `handle_new_user` tạo hồ sơ từ app; cũng chưa thấy dòng "Hãy mở email xác nhận…" quay về đăng nhập với email điền sẵn (chỉ có test cho phần kiểm tra form và chuyển màn).
+- **Đọc/sửa `profiles` thật từ app chưa kiểm chứng.** `loadProfile` lỗi thì bị bỏ qua êm (app dùng hồ sơ trống để không chặn việc mở app), nên không thấy lỗi nào trên máy ảo cũng chưa chứng minh được đọc thành công. Tài khoản cũ có hồ sơ trống nên không có lời chào; chưa bấm Sửa hồ sơ trên bản Supabase.
+- Chưa quay video nên chưa thấy tận mắt độ mượt khi kéo ngón tay (chỉ có số liệu: test xác nhận không `setState` theo con trỏ). Hiệu ứng lắc khi lỗi, chớp mắt, thở chỉ kiểm bằng test; trên máy ảo chỉ thấy ảnh tĩnh.
+- Vòng tròn `RadialGradient` nhìn kỹ thấy hơi có vân đồng tâm (banding) trên máy ảo; chưa làm gì thêm vì đề cấm blur.
+- "Giảm chuyển động" chưa bật thử trên máy ảo (chỉ test).
+- 5 file trong `lib/screens/a_dang_nhap/` được `dart format -l 160` nên diff có thêm vài dòng xuống hàng.
+- `CLAUDE.md` mục "Kỹ thuật được dùng" vẫn ghi danh sách thư viện của đợt 1; tôi chỉ sửa cây thư mục.
+- Chiến cần **đăng nhập lại** trên máy ảo (đã đăng xuất để chụp 43/44, tôi không gõ mật khẩu).
+
 ## 3. Đã thấy chạy trên máy ảo (bản DEMO) — ảnh trong `anh_chup/`
 
 | Ảnh | Nội dung |
