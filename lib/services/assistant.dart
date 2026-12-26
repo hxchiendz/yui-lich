@@ -123,7 +123,7 @@ class DemoAssistant implements Assistant {
   @override
   Future<AssistantReply> ask(List<ChatMessage> messages, DateTime now) async {
     await Future<void>.delayed(delay);
-    if (messages.where((m) => m.fromUser).length < 2) {
+    if (messages.where((m) => m.fromUser).length < 2 && !messages.last.text.contains(' tới ')) { // câu của chọn nhanh đã đủ ý
       return const AssistantReply('Yui cần hỏi thêm chút nhé: bạn học môn gì, vào thứ mấy, tiết nào, ở phòng nào và muốn lặp mấy tuần?', []);
     }
     var days = (DateTime.friday - now.weekday + 7) % 7; // thứ 6 gần nhất chưa qua

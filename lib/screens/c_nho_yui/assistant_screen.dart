@@ -10,6 +10,8 @@ import '../b_lich/schedule_form.dart';
 import '../chung/ui.dart';
 import '../a_dang_nhap/yui_face.dart';
 import '../chung/yui_lottie.dart';
+import '../../services/quick_pick.dart';
+import 'quick_pick_bar.dart';
 
 const _suggestions = [
   'Học Toán thứ 6 tiết 1-3 phòng A2-301, lặp 10 tuần',
@@ -38,6 +40,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
   bool thinking = false, saving = false;
   bool saveLocked = false; // chặn bấm Lưu lần hai (kể cả lúc đang hiện hộp thoại hỏi lại)
   String error = '';
+  QuickPick pick = const QuickPick(); // các nút chọn nhanh đã bấm
+  PickStep? askedStep; // Yui hỏi lại thì hiện nút của bước này
+  bool typingName = false; // đã bấm "Tên khác": chữ gõ vào ô nhập là tên
 
   @override
   void initState() {
@@ -65,6 +70,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
     if (preset != null) input.text = preset;
     final text = input.text.trim();
     if (text.isEmpty) return;
+    if (typingName) {
+      setState(() {
+        pick = pick.withName(text);
+        typingName = false;
+        input.clear();
+      });
+      return;
+    }
     setState(() {
       thinking = true;
       error = '';
@@ -76,6 +89,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
       setState(() {
         history..add(ChatMessage(true, text))..add(ChatMessage(false, reply.reply));
         proposals = [...reply.proposals];
+        // Yui soạn xong thì làm lại từ đầu; Yui hỏi lại thì giữ các nút đã chọn và hiện nút bước còn thiếu.
+        askedStep = proposals.isEmpty && !pick.isEmpty ? stepForQuestion(reply.reply, pick) : null;
+        if (proposals.isNotEmpty) pick = const QuickPick();
         refreshConflicts();
         input.clear();
       });
@@ -191,7 +207,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Nhờ Yui')),
-      body: Column(children: [
+      body: LayoutBuilder(builder: (context, box) => Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
           child: Row(children: [
@@ -227,32 +243,65 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ],
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('assistantInput'),
-                    controller: input,
-                    focusNode: focus,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 2000,
-                    onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(hintText: 'Ví dụ: Học Toán thứ 6 tiết 1-3', border: OutlineInputBorder(), counterText: ''),
+        // Phần dưới chiếm tối đa 60% chiều cao: ô nhập luôn thấy được, thanh chọn nhanh tự cuộn khi bàn phím hoặc chữ lớn làm hết chỗ.
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: box.maxHeight * .6),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (proposals.isEmpty) // có thẻ lịch rồi thì nhường chỗ cho thẻ và nút Lưu
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: QuickPickBar(
+                    pick: pick,
+                    step: askedStep ?? pick.next,
+                    existing: widget.existing,
+                    today: DateTime.now(),
+                    enabled: !thinking && !saving,
+                    typingName: typingName,
+                    onChanged: (p) => setState(() {
+                      pick = p;
+                      askedStep = null;
+                      typingName = false;
+                    }),
+                    onOtherName: () {
+                      setState(() => typingName = true);
+                      focus.requestFocus();
+                    },
+                    onSend: () {
+                      final m = pick.message;
+                      if (m != null) send(m);
+                    },
                   ),
                 ),
-                IconButton.filled(key: const Key('send'), tooltip: 'Gửi', onPressed: thinking ? null : () => send(), icon: const Icon(Icons.send)),
-              ]),
-              const SizedBox(height: 4),
-              Text('Nội dung bạn gõ được gửi tới Google Gemini để xử lý. Đừng ghi thông tin riêng tư.', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
-            ]),
-          ),
+              ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Expanded(
+                      child: TextField(
+                        key: const Key('assistantInput'),
+                        controller: input,
+                        focusNode: focus,
+                        minLines: 1,
+                        maxLines: 4,
+                        maxLength: 2000,
+                        onChanged: (_) => setState(() {}),
+                        decoration: const InputDecoration(hintText: 'Hoặc gõ tự do…', border: OutlineInputBorder(), counterText: ''),
+                      ),
+                    ),
+                    IconButton.filled(key: const Key('send'), tooltip: 'Gửi', onPressed: thinking ? null : () => send(), icon: const Icon(Icons.send)),
+                  ]),
+                  const SizedBox(height: 4),
+                  Text('Nội dung bạn gõ được gửi tới Google Gemini để xử lý. Đừng ghi thông tin riêng tư.', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                ]),
+              ),
+            ),
+          ]),
         ),
-      ]),
+      ])),
     );
   }
 }
