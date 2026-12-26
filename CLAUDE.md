@@ -35,7 +35,7 @@ lib/screens/
   c_nho_yui/     assistant_screen, quick_pick_bar
   d_cong_viec/   work_screen, case_detail_screen
   e_cai_dat/     settings_screen
-  chung/         ui, yui_lottie
+  chung/         ui, theme, yui_lottie
 test/            a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/ logic/, test_helpers.dart
 ```
 

@@ -9,6 +9,7 @@ import '../../services/assistant.dart';
 import '../b_lich/schedule_form.dart';
 import '../chung/ui.dart';
 import '../a_dang_nhap/yui_face.dart';
+import '../chung/theme.dart';
 import '../chung/yui_lottie.dart';
 import '../../services/quick_pick.dart';
 import 'quick_pick_bar.dart';
@@ -170,7 +171,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final scheme = Theme.of(context).colorScheme;
     final p = proposals[index];
     final item = p.item;
-    final (bg, fg) = kindColors(context, item.kind);
+    final bg = kindStyle(context, item.kind).tint(scheme);
+    final fg = scheme.onSurface;
     final clash = conflicts[index];
     return Card(
       key: Key('proposal$index'),
@@ -179,8 +181,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(kindIcon(item.kind), size: 18, color: fg),
-            const SizedBox(width: 6),
+            KindBadge(item.kind, size: 28),
+            const SizedBox(width: Space.sm),
             Expanded(child: Text('${kindLabel(item.kind)}: ${item.title}', maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w700))),
           ]),
           const SizedBox(height: 4),

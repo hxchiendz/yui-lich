@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/app_store.dart';
 import '../../models/schedule_item.dart';
 import 'schedule_form.dart';
+import '../chung/theme.dart';
 import '../chung/ui.dart';
 
 const _vietnameseLetters = {
@@ -114,7 +115,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget resultCard(ScheduleItem item, DateTime now) {
     final scheme = Theme.of(context).colorScheme;
-    final (bg, fg) = kindColors(context, item.kind);
+    final bg = kindStyle(context, item.kind).tint(scheme);
+    final fg = scheme.onSurface;
     final past = !item.endsAt.isAfter(now);
     return Opacity(
       opacity: past ? .6 : 1,
@@ -124,17 +126,21 @@ class _SearchScreenState extends State<SearchScreen> {
         child: InkWell(
           onTap: () => open(item),
           child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Icon(kindIcon(item.kind), size: 18, color: fg),
-                const SizedBox(width: 6),
-                Expanded(child: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w700))),
-                if (past) Text('Đã qua', style: TextStyle(color: fg, fontSize: 12)),
-              ]),
-              Text('${weekdayName(item.startsAt)}, ${fmtDate(item.startsAt)} · ${fmtTime(item.startsAt)}–${fmtTime(item.endsAt)}', style: TextStyle(color: fg)),
-              if (item.place.isNotEmpty) Text(item.place, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg)),
-              if (item.note.isNotEmpty) Text(item.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+            padding: const EdgeInsets.all(Space.md),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              KindBadge(item.kind, size: 32),
+              const SizedBox(width: Space.md),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: Sizes.cardTitle))),
+                    if (past) Text('Đã qua', style: TextStyle(color: scheme.onSurfaceVariant, fontSize: Sizes.caption)),
+                  ]),
+                  Text('${weekdayName(item.startsAt)}, ${fmtDate(item.startsAt)} · ${fmtTime(item.startsAt)}–${fmtTime(item.endsAt)}', style: TextStyle(color: fg, fontFeatures: tabularFigures)),
+                  if (item.place.isNotEmpty) Text(item.place, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg)),
+                  if (item.note.isNotEmpty) Text(item.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: Sizes.caption)),
+                ]),
+              ),
             ]),
           ),
         ),

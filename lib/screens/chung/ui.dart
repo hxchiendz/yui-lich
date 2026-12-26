@@ -1,4 +1,4 @@
-// Hàm dùng chung cho giao diện: nhãn/biểu tượng/màu theo loại lịch, định dạng ngày giờ, báo lỗi.
+// Hàm dùng chung cho giao diện: nhãn/biểu tượng theo loại lịch (màu ở theme.dart), định dạng ngày giờ, báo lỗi.
 // Kiến thức: Lesson 2 (switch, hàm), Lesson 4 (Icon, Text), Lesson 5 (SnackBar).
 import 'package:material_ui/material_ui.dart';
 
@@ -20,28 +20,13 @@ String kindLabel(ScheduleKind k) {
 IconData kindIcon(ScheduleKind k) {
   switch (k) {
     case ScheduleKind.study:
-      return Icons.school_outlined;
+      return Icons.school;
     case ScheduleKind.exam:
       return Icons.edit_note;
     case ScheduleKind.shift:
-      return Icons.work_outline;
+      return Icons.work;
     case ScheduleKind.personal:
-      return Icons.person_outline;
-  }
-}
-
-/// Màu nền (container) và màu chữ theo loại, lấy từ theme nên đọc rõ cả sáng và tối.
-(Color, Color) kindColors(BuildContext context, ScheduleKind k) {
-  final s = Theme.of(context).colorScheme;
-  switch (k) {
-    case ScheduleKind.study:
-      return (s.primaryContainer, s.onPrimaryContainer);
-    case ScheduleKind.exam:
-      return (s.errorContainer, s.onErrorContainer);
-    case ScheduleKind.shift:
-      return (s.tertiaryContainer, s.onTertiaryContainer);
-    case ScheduleKind.personal:
-      return (s.secondaryContainer, s.onSecondaryContainer);
+      return Icons.person;
   }
 }
 

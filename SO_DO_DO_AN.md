@@ -341,7 +341,7 @@ classDiagram
 | 14 | `lib/services/assistant.dart` | `abstract Assistant`, gọi Edge Function, đổi JSON của AI thành lịch | 3 |
 | 15 | `lib/services/holidays.dart` | Lấy ngày lễ bằng `dio`, có file dự phòng | 8, 9 |
 | 16 | `lib/services/backup.dart` | Sao lưu và khôi phục lịch bằng JSON | 9 |
-| 17 | `lib/screens/chung/ui.dart` | Nhãn, màu, định dạng ngày giờ, báo lỗi dùng chung | 2, 4, 5 |
+| 17 | `lib/screens/chung/ui.dart` | Nhãn, icon theo loại, định dạng ngày giờ, báo lỗi dùng chung | 2, 4, 5 |
 | 18 | `lib/screens/chung/yui_lottie.dart` | Hoạt hình Lottie, tôn trọng "giảm chuyển động" | 6, 8 |
 | 19 | `lib/screens/a_dang_nhap/login_screen.dart` | Đăng nhập, dòng "Chưa có tài khoản? Đăng ký" | 3, 4, 5, 6 |
 | 20 | `lib/screens/a_dang_nhap/signup_screen.dart` | Đăng ký: họ tên, MSSV, email, mật khẩu hai lần, kiểm tra từng ô | 3, 4, 5 |

@@ -2,7 +2,6 @@
 // Kiến thức: Lesson 5 (StatefulWidget, setState, initState/dispose), Lesson 3 (async/await, null safety), Lesson 6 (assets, font).
 import 'dart:async';
 
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -11,6 +10,7 @@ import 'data/app_store.dart';
 import 'data/memory_store.dart';
 import 'data/supabase_store.dart';
 import 'screens/b_lich/home_screen.dart';
+import 'screens/chung/theme.dart';
 import 'screens/a_dang_nhap/login_screen.dart';
 import 'services/assistant.dart';
 import 'services/reminders.dart';
@@ -51,15 +51,6 @@ class _YuiAppState extends State<YuiApp> {
     super.dispose();
   }
 
-  ThemeData theme(Brightness b) => ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Roboto',
-        colorScheme: ColorScheme.fromSeed(seedColor: Color(settings.color), brightness: b),
-        cardTheme: const CardThemeData(elevation: 0),
-        // AppBar trong suốt: nếu không đặt, giờ/pin trên thanh trạng thái bị trắng trên nền sáng.
-        appBarTheme: AppBarTheme(systemOverlayStyle: b == Brightness.light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light),
-      );
-
   Widget home() {
     if (widget.store != null) {
       return HomeScreen(store: widget.store!, assistant: widget.assistant ?? DemoAssistant(), settings: settings, onSettings: (s) => setState(() => settings = s));
@@ -89,8 +80,8 @@ class _YuiAppState extends State<YuiApp> {
       // Android 12+ mặc định có hiệu ứng giãn khi cuộn quá đầu/cuối; tắt đi cho mượt và gọn.
       scrollBehavior: const MaterialScrollBehavior().copyWith(overscroll: false),
       title: 'Yui Lịch',
-      theme: theme(Brightness.light),
-      darkTheme: theme(Brightness.dark),
+      theme: buildTheme(Color(settings.color), Brightness.light),
+      darkTheme: buildTheme(Color(settings.color), Brightness.dark),
       themeMode: settings.themeMode,
       locale: const Locale('vi'),
       supportedLocales: const [Locale('vi'), Locale('en')],

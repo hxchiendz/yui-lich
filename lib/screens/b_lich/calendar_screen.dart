@@ -13,6 +13,7 @@ import '../../services/yui_says.dart';
 import '../c_nho_yui/assistant_screen.dart';
 import 'schedule_form.dart';
 import 'search_screen.dart';
+import '../chung/theme.dart';
 import '../chung/ui.dart';
 import '../a_dang_nhap/yui_face.dart';
 import '../chung/yui_lottie.dart';
@@ -269,7 +270,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Widget timelineRow(ScheduleItem item) {
     final scheme = Theme.of(context).colorScheme;
-    final (bg, fg) = kindColors(context, item.kind);
+    final bg = kindStyle(context, item.kind).tint(scheme);
+    final fg = scheme.onSurface;
     final nextDay = !sameDay(item.startsAt, item.endsAt);
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
