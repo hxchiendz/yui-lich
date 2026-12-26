@@ -4,18 +4,18 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_store.dart';
-import '../data/supabase_store.dart';
-import '../models/holiday.dart';
-import '../models/schedule_item.dart';
-import '../models/work_case.dart';
-import '../services/assistant.dart';
-import '../services/holidays.dart';
-import '../services/reminders.dart';
+import '../../data/app_store.dart';
+import '../../data/supabase_store.dart';
+import '../../models/holiday.dart';
+import '../../models/schedule_item.dart';
+import '../../models/work_case.dart';
+import '../../services/assistant.dart';
+import '../../services/holidays.dart';
+import '../../services/reminders.dart';
 import 'calendar_screen.dart';
-import 'settings_screen.dart';
-import 'ui.dart';
-import 'work_screen.dart';
+import '../e_cai_dat/settings_screen.dart';
+import '../chung/ui.dart';
+import '../d_cong_viec/work_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store, required this.assistant, required this.settings, required this.onSettings, this.email, this.onSignOut, this.onlineHolidays = false});

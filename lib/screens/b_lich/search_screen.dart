@@ -2,10 +2,10 @@
 // Kiến thức: Lesson 2 (List, hàm, Map), Lesson 5 (StatefulWidget, setState, Navigator.push/pop), Lesson 4 (ListView, Card, Icon).
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_store.dart';
-import '../models/schedule_item.dart';
+import '../../data/app_store.dart';
+import '../../models/schedule_item.dart';
 import 'schedule_form.dart';
-import 'ui.dart';
+import '../chung/ui.dart';
 
 const _vietnameseLetters = {
   'a': 'àáạảãâầấậẩẫăằắặẳẵ',

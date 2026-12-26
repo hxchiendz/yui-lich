@@ -2,11 +2,11 @@
 // Kiến thức: Lesson 4 (Row, Column, Container, Text, Icon), Lesson 5 (StatefulWidget, setState, Navigator.push), Lesson 3 (async/await).
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_store.dart';
-import '../data/supabase_store.dart';
-import '../models/work_case.dart';
+import '../../data/app_store.dart';
+import '../../data/supabase_store.dart';
+import '../../models/work_case.dart';
 import 'case_detail_screen.dart';
-import 'ui.dart';
+import '../chung/ui.dart';
 
 class WorkScreen extends StatefulWidget {
   const WorkScreen({super.key, required this.store, required this.cases, required this.onChanged, this.loading = false});

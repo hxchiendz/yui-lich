@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../data/supabase_store.dart';
+import '../../data/supabase_store.dart';
 import 'password_field.dart';
 import 'reset_password_screen.dart';
 import 'yui_face.dart';

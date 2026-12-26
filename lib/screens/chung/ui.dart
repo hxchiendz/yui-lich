@@ -2,7 +2,7 @@
 // Kiến thức: Lesson 2 (switch, hàm), Lesson 4 (Icon, Text), Lesson 5 (SnackBar).
 import 'package:material_ui/material_ui.dart';
 
-import '../models/schedule_item.dart';
+import '../../models/schedule_item.dart';
 
 String kindLabel(ScheduleKind k) {
   switch (k) {

@@ -3,12 +3,12 @@
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_store.dart';
-import '../data/supabase_store.dart';
-import '../models/schedule_item.dart';
-import '../services/backup.dart';
+import '../../data/app_store.dart';
+import '../../data/supabase_store.dart';
+import '../../models/schedule_item.dart';
+import '../../services/backup.dart';
 import 'links_screen.dart';
-import 'ui.dart';
+import '../chung/ui.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.store, required this.settings, required this.onSettings, required this.items, required this.onChanged, this.email, this.onSignOut});

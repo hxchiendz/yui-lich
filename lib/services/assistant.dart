@@ -3,7 +3,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException, SupabaseClient;
 
 import '../models/schedule_item.dart';
-import '../screens/ui.dart' show fmtDayMonth, fmtTime;
+import '../screens/chung/ui.dart' show fmtDayMonth, fmtTime;
 
 /// Một tin trong cuộc trò chuyện. role gửi lên máy chủ chỉ là "user" hoặc "model".
 class ChatMessage {

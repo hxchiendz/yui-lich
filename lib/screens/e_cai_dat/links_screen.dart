@@ -4,8 +4,8 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../links.dart';
-import 'ui.dart';
+import '../../links.dart';
+import '../chung/ui.dart';
 
 const appVersion = '1.0.0'; // viết tay, khớp `version` trong pubspec.yaml
 

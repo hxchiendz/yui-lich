@@ -2,11 +2,11 @@
 // Kiến thức: Lesson 5 (StatefulWidget, setState, vòng đời, Navigator.pop), Lesson 3 (async/await, null safety), Lesson 4 (Column, Row).
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_store.dart';
-import '../data/supabase_store.dart';
-import '../models/schedule_item.dart';
-import '../services/assistant.dart';
-import 'ui.dart';
+import '../../data/app_store.dart';
+import '../../data/supabase_store.dart';
+import '../../models/schedule_item.dart';
+import '../../services/assistant.dart';
+import '../chung/ui.dart';
 
 class ScheduleFormScreen extends StatefulWidget {
   const ScheduleFormScreen({super.key, required this.store, required this.existing, this.item, required this.initialDay, this.draft});

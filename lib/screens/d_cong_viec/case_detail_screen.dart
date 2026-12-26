@@ -2,11 +2,11 @@
 // Kiến thức: Lesson 5 (StatefulWidget, setState, initState/dispose, Navigator.pop), Lesson 3 (async/await, null safety), Lesson 4 (Column, Wrap).
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_store.dart';
-import '../data/supabase_store.dart';
-import '../models/work_case.dart';
-import '../services/eta.dart';
-import 'ui.dart';
+import '../../data/app_store.dart';
+import '../../data/supabase_store.dart';
+import '../../models/work_case.dart';
+import '../../services/eta.dart';
+import '../chung/ui.dart';
 
 class CaseDetailScreen extends StatefulWidget {
   const CaseDetailScreen({super.key, required this.store, required this.initial, required this.onChanged});

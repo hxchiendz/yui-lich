@@ -2,7 +2,7 @@
 // Kiến thức: Lesson 2 (List, hàm, if), Lesson 3 (null safety).
 import '../models/holiday.dart';
 import '../models/schedule_item.dart';
-import '../screens/ui.dart' show fmtTime, sameDay, weekdayName;
+import '../screens/chung/ui.dart' show fmtTime, sameDay, weekdayName;
 
 /// Số ngày trên lịch từ [from] tới [to] (không tính theo 24 giờ: thi 7h sáng mai, đang 23h tối nay là 1 ngày).
 int calendarDaysBetween(DateTime from, DateTime to) =>

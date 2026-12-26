@@ -10,8 +10,8 @@ import 'config.dart';
 import 'data/app_store.dart';
 import 'data/memory_store.dart';
 import 'data/supabase_store.dart';
-import 'screens/home_screen.dart';
-import 'screens/login_screen.dart';
+import 'screens/b_lich/home_screen.dart';
+import 'screens/a_dang_nhap/login_screen.dart';
 import 'services/assistant.dart';
 import 'services/reminders.dart';
 

@@ -2,14 +2,14 @@
 // Kiến thức: Lesson 8 (Lottie), Lesson 5 (StatefulWidget, setState, vòng đời, Navigator.push/pop), Lesson 3 (async/await, Future), Lesson 4 (Column, Row, Card, Wrap).
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_store.dart';
-import '../data/supabase_store.dart';
-import '../models/schedule_item.dart';
-import '../services/assistant.dart';
-import 'schedule_form.dart';
-import 'ui.dart';
-import 'yui_face.dart';
-import 'yui_lottie.dart';
+import '../../data/app_store.dart';
+import '../../data/supabase_store.dart';
+import '../../models/schedule_item.dart';
+import '../../services/assistant.dart';
+import '../b_lich/schedule_form.dart';
+import '../chung/ui.dart';
+import '../a_dang_nhap/yui_face.dart';
+import '../chung/yui_lottie.dart';
 
 const _suggestions = [
   'Học Toán thứ 6 tiết 1-3 phòng A2-301, lặp 10 tuần',
