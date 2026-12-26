@@ -23,7 +23,7 @@ void main() {
       await tester.scrollUntilVisible(find.text(l.url), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text(l.name), findsOneWidget);
     }
-    expect(appLinks.length, 10);
+    expect(appLinks.length, 11);
     expect(appLinks.any((l) => l.url == supabaseUrl) && appLinks.any((l) => l.url == '$supabaseUrl/functions/v1/ai-schedule'), isTrue);
     final texts = [for (final t in tester.widgetList<Text>(find.byType(Text, skipOffstage: false))) t.data ?? ''];
     await tester.scrollUntilVisible(find.text('Thông tin'), -200, scrollable: find.byType(Scrollable).first);

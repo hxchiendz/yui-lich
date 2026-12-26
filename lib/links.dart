@@ -20,4 +20,5 @@ const appLinks = [
   AppLink('Google AI Studio (khóa Gemini)', 'Nơi tạo khóa Gemini', 'https://aistudio.google.com/apikey'),
   AppLink('API ngày lễ (Nager.Date)', 'Nguồn ngày lễ Việt Nam trên lịch', 'https://date.nager.at'),
   AppLink('pub.dev', 'Kho thư viện Dart và Flutter', 'https://pub.dev'),
+  AppLink('Mã nguồn trên GitHub', 'Toàn bộ code và lịch sử commit của đồ án', 'https://github.com/hxchiendz/yui-lich'),
 ];

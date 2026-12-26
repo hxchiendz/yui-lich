@@ -193,6 +193,14 @@ Ghi ngày 26/12/2026. Mỗi mục có commit riêng, xem `git log --oneline`; da
 | `flutter build apk --debug` (bản Supabase), `adb install -r` | `Success`, **không** chạy `pm clear`; mở lại vào thẳng màn chính, phiên đăng nhập còn, tiến trình app đang chạy, không có `AndroidRuntime` lỗi |
 | `npx @mermaid-js/mermaid-cli` cho 5 sơ đồ Mermaid | cả 5 vẽ ra được, không lỗi cú pháp |
 
+### GitHub (mục G, H)
+- **G:** đã xóa `PROMPT.md`, `PROMPT_3.md`, `PROMPT_FINAL.md`, `YEU_CAU_2.md`, `YEU_CAU_3.md` và `YEU_CAU_FINAL.md`; các file này chưa từng được commit. Lệnh xóa không bị chặn.
+- **H1:** kiểm toàn bộ lịch sử trước khi đẩy: `git log --all --name-only` không có file nào trong danh sách bỏ qua; `git grep` tìm khóa bí mật trong mọi commit không ra gì.
+- **H3:** `gh auth status` đã đăng nhập sẵn (tài khoản `hxchiendz`); `gh repo create yui-lich --public --source . --remote origin --push` thành công, tên `yui-lich` không bị trùng. Repo: https://github.com/hxchiendz/yui-lich (công khai).
+- **H4:** thêm "Mã nguồn trên GitHub" vào `lib/links.dart` (màn Liên kết có 11 link, test đã sửa theo), README, file này; analyze + test qua; commit `docs: thêm link repo GitHub` rồi `git push`.
+- **H5 (đã kiểm một phần):** qua `gh api`: repo ở chế độ `public`, nhánh `main` có đủ **12 commit** (đúng số `git log --oneline`; commit cuối là commit link repo ở H4, kiểm lại bên dưới), cây file trên GitHub không có `tham_khao/`, `PROMPT*`, `YEU_CAU*`, ảnh `15_giu_phien_dang_nhap.png`. **Chưa tự mở trang web** nên chưa thấy tận mắt sơ đồ Mermaid được GitHub vẽ (Mermaid được vẽ ở trình duyệt); 5 sơ đồ đã vẽ được bằng `mermaid-cli` nên cú pháp đúng. Chiến mở `SO_DO_DO_AN.md` trên GitHub để xem.
+- Email trong commit là email `git config` sẵn có của máy (hiện công khai trong lịch sử commit của repo công khai). Muốn ẩn thì đổi sang địa chỉ `noreply` của GitHub trước khi commit tiếp; lịch sử cũ không sửa (đề cấm `rebase`/`--amend`).
+
 ### Chưa kiểm tra / còn hạn chế (đợt cuối)
 - Chưa gửi một câu chọn nhanh thật tới Edge Function / Gemini từ bản Supabase (bản DEMO dùng trợ lý mẫu). Câu ghép ra đúng chỉ được kiểm bằng test và bản DEMO; Gemini hiểu tốt tới đâu chưa biết.
 - "Chọn ngày" và "Chọn giờ / Tới giờ…" chỉ kiểm ở mức test giao diện (hộp chọn ngày mở ra); chưa bấm tay trên máy ảo. "Tên khác" cũng chưa bấm tay trên máy ảo (có test giao diện).

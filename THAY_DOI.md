@@ -28,6 +28,7 @@ Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / 
 - `lib/services/assistant.dart`: `DemoAssistant` ra thẻ lịch ngay khi câu có "tới" (câu của chọn nhanh đã đủ ý).
 - `lib/services/yui_says.dart`: thêm luật "đang xem một ngày lễ" trước luật "đang xem ngày khác"; đánh lại số các luật.
 - `lib/main.dart`, `lib/screens/**`, `lib/services/yui_says.dart`, `lib/services/assistant.dart`: chỉ sửa đường dẫn import sau khi chuyển file.
+- `lib/links.dart`, `test/e_cai_dat/cai_dat_test.dart`: thêm link "Mã nguồn trên GitHub" (11 link), sửa số link trong test.
 - `lib/config.dart`: sửa dòng chú thích để không chứa tên khóa nhạy cảm, tránh báo nhầm ở bước kiểm tra lịch sử trước khi đưa lên GitHub (giá trị không đổi).
 - `test/logic/yui_says_test.dart`: thêm test xem ngày lễ, đánh lại số luật trong tên test.
 - `README.md`: bỏ hai bảng trùng với sơ đồ, thêm link `SO_DO_DO_AN.md`, cấu trúc thư mục, hai câu hỏi về chọn nhanh.

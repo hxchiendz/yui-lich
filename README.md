@@ -2,6 +2,7 @@
 
 App quản lý và tạo lịch (Flutter, Android) cho môn Lập trình trên thiết bị di động.
 Sinh viên: Hà Xuân Chiến, MSSV 2380612351.
+Mã nguồn: https://github.com/hxchiendz/yui-lich (công khai). Sơ đồ đồ án: [SO_DO_DO_AN.md](SO_DO_DO_AN.md).
 
 Gồm 2 phần: **Lịch** (lịch học, lịch thi, ca làm, cá nhân, có nhắc) và **Công việc** (vụ của tài xế, ETA). Đăng nhập bằng email qua Supabase.
 
