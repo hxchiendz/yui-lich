@@ -59,4 +59,14 @@ void main() {
     expect(saved.background, 'mist');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Cài đặt không hiện chữ DEMO cho người dùng', (tester) async {
+    await pumpApp(tester, MemoryStore(withSample: true));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Cài đặt')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('DEMO'), findsNothing);
+    expect(find.textContaining('chế độ'), findsNothing);
+  });
 }

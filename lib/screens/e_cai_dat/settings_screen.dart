@@ -264,9 +264,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onPressed: widget.onSignOut,
               icon: const Icon(Icons.logout),
               label: const Text('Đăng xuất'),
-            )
-          else
-            Text('Đang chạy chế độ DEMO: dữ liệu mẫu trong bộ nhớ, không cần đăng nhập.', style: TextStyle(color: scheme.onSurfaceVariant)),
+            ),
         ],
       ),
     );
