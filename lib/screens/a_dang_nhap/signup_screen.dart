@@ -4,11 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/supabase_store.dart';
+import 'auth_background.dart';
 import 'password_field.dart';
 import 'yui_face.dart';
 
 /// Kiểm tra form đăng ký. Trả về Map: tên ô → câu lỗi tiếng Việt. Rỗng là hợp lệ. Hàm thuần nên test được.
-Map<String, String> validateSignUp({required String fullName, required String studentId, required String email, required String password, required String confirm}) {
+Map<String, String> validateSignUp({
+  required String fullName,
+  required String studentId,
+  required String email,
+  required String password,
+  required String confirm,
+}) {
   final name = fullName.trim();
   return {
     if (name.isEmpty) 'fullName': 'Hãy nhập họ tên.' else if (name.length > 80) 'fullName': 'Họ tên tối đa 80 ký tự.',
@@ -36,7 +43,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final confirmFocus = FocusNode();
   final faceKey = GlobalKey();
   bool busy = false, hidden = true;
-  Offset look = Offset.zero;
+  final look = ValueNotifier(Offset.zero);
+  int shakes = 0;
   Map<String, String> errors = {};
   String error = '';
 
@@ -54,14 +62,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
     passwordFocus.dispose();
     confirmFocus.dispose();
+    look.dispose();
     super.dispose();
-  }
-
-  void lookAt(Offset pointer) {
-    final box = faceKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null) return;
-    final away = (pointer - box.localToGlobal(box.size.center(Offset.zero))) / 160;
-    setState(() => look = away.distance > 1 ? away / away.distance : away);
   }
 
   Future<void> submit() async {
@@ -69,6 +71,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     setState(() {
       errors = found;
       error = '';
+      if (found.isNotEmpty) shakes++;
     });
     if (found.isNotEmpty) return;
     setState(() => busy = true);
@@ -84,51 +87,87 @@ class _SignUpScreenState extends State<SignUpScreen> {
       Navigator.pop(context, res.session == null ? mail : null);
       return;
     } catch (e) {
-      if (mounted) setState(() => error = describeError(e));
+      if (mounted) {
+        setState(() {
+          error = describeError(e);
+          shakes++;
+        });
+      }
     }
     if (mounted) setState(() => busy = false);
   }
 
   Widget field(String key, TextEditingController c, String label, {TextInputType? type}) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(key: Key(key), controller: c, keyboardType: type, decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), errorText: errors[key])),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      key: Key(key),
+      controller: c,
+      keyboardType: type,
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), errorText: errors[key]),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Đăng ký')),
-      body: Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerHover: (e) => lookAt(e.position),
-        onPointerDown: (e) => lookAt(e.position),
-        onPointerMove: (e) => lookAt(e.position),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 400),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Center(child: YuiFace(key: faceKey, size: 100, look: look, closed: hidden && (passwordFocus.hasFocus || confirmFocus.hasFocus))),
+      body: AuthBackground(
+        look: look,
+        faceKey: faceKey,
+        shakes: shakes,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: YuiFace(
+                      key: faceKey,
+                      size: 100,
+                      lookListenable: look,
+                      alive: true,
+                      closed: hidden && (passwordFocus.hasFocus || confirmFocus.hasFocus),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   field('fullName', fullName, 'Họ tên'),
                   field('studentId', studentId, 'MSSV (không bắt buộc)'),
                   field('email', email, 'Email', type: TextInputType.emailAddress),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: PasswordField(controller: password, focusNode: passwordFocus, hidden: hidden, errorText: errors['password'], onToggle: () => setState(() => hidden = !hidden)),
+                    child: PasswordField(
+                      controller: password,
+                      focusNode: passwordFocus,
+                      hidden: hidden,
+                      errorText: errors['password'],
+                      onToggle: () => setState(() => hidden = !hidden),
+                    ),
                   ),
-                  PasswordField(controller: confirm, focusNode: confirmFocus, label: 'Nhập lại mật khẩu', hidden: hidden, errorText: errors['confirm'], onToggle: () => setState(() => hidden = !hidden), onSubmitted: () => busy ? null : submit()),
-                  if (error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error, style: TextStyle(color: scheme.error))),
+                  PasswordField(
+                    controller: confirm,
+                    focusNode: confirmFocus,
+                    label: 'Nhập lại mật khẩu',
+                    hidden: hidden,
+                    errorText: errors['confirm'],
+                    onToggle: () => setState(() => hidden = !hidden),
+                    onSubmitted: () => busy ? null : submit(),
+                  ),
+                  if (error.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(error, style: TextStyle(color: scheme.error)),
+                    ),
                   const SizedBox(height: 16),
                   FilledButton(
                     key: const Key('signUp'),
                     onPressed: busy ? null : submit,
                     child: busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Đăng ký'),
                   ),
-                ]),
+                ],
               ),
             ),
           ),

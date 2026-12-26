@@ -7,11 +7,15 @@ import 'package:yui_lich/screens/a_dang_nhap/password_field.dart';
 import 'package:yui_lich/screens/a_dang_nhap/reset_password_screen.dart';
 import 'package:yui_lich/screens/a_dang_nhap/yui_face.dart';
 
+import '../test_helpers.dart';
+
 void main() {
   YuiFace face(WidgetTester t) => t.widget<YuiFace>(find.byType(YuiFace));
   bool hidden(WidgetTester t) => t.widget<EditableText>(find.descendant(of: find.byType(PasswordField), matching: find.byType(EditableText))).obscureText;
 
   Future<void> open(WidgetTester t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const NoMotion(); // nền trôi lặp mãi nên pumpAndSettle cần tắt chuyển động
+    addTearDown(t.platformDispatcher.clearAllTestValues);
     await t.pumpWidget(const MaterialApp(home: LoginScreen()));
     await t.pumpAndSettle();
   }
@@ -46,10 +50,10 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.moveTo(center + const Offset(300, 0));
     await t.pumpAndSettle();
-    expect(face(t).look.dx, closeTo(1, .01));
+    expect(face(t).gaze.dx, closeTo(1, .01));
     await mouse.moveTo(center + const Offset(-80, 0));
     await t.pumpAndSettle();
-    expect(face(t).look.dx, closeTo(-.5, .01));
+    expect(face(t).gaze.dx, closeTo(-.5, .01));
   });
 
   test('lấy mã từ liên kết trong email', () {

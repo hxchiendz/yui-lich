@@ -245,7 +245,7 @@ classDiagram
 | 20 | `lib/screens/a_dang_nhap/signup_screen.dart` | Đăng ký: họ tên, MSSV, email, mật khẩu hai lần, kiểm tra từng ô | 3, 4, 5 |
 | 21 | `lib/screens/a_dang_nhap/password_field.dart` | Ô mật khẩu có nút hiện/ẩn | 4, 5 |
 | 22 | `lib/screens/a_dang_nhap/reset_password_screen.dart` | Quên mật khẩu | 3, 5 |
-| 23 | `lib/screens/a_dang_nhap/yui_face.dart` | Mặt Yui nhìn theo con trỏ, nhắm mắt | 4, 5, 6 |
+| 23 | `lib/screens/a_dang_nhap/yui_face.dart` | Mặt Yui nhìn theo con trỏ, nhắm mắt, tự chớp mắt, thở nhẹ | 4, 5, 6 |
 | 24 | `lib/screens/b_lich/home_screen.dart` | Màn chính: tải dữ liệu, 3 tab, đặt lại nhắc | 3, 4, 5 |
 | 25 | `lib/screens/b_lich/calendar_screen.dart` | Tab Lịch: tuần/tháng, thẻ Tiếp theo, ngày lễ | 4, 5, 6 |
 | 26 | `lib/screens/b_lich/schedule_form.dart` | Thêm/sửa/xóa lịch, điền nhanh theo tiết, trùng giờ | 3, 4, 5 |

@@ -3,7 +3,16 @@
 import 'package:material_ui/material_ui.dart';
 
 class PasswordField extends StatelessWidget {
-  const PasswordField({super.key, required this.controller, required this.hidden, required this.onToggle, this.focusNode, this.label = 'Mật khẩu', this.onSubmitted, this.errorText});
+  const PasswordField({
+    super.key,
+    required this.controller,
+    required this.hidden,
+    required this.onToggle,
+    this.focusNode,
+    this.label = 'Mật khẩu',
+    this.onSubmitted,
+    this.errorText,
+  });
 
   final TextEditingController controller;
   final bool hidden;

@@ -28,6 +28,8 @@ void main() {
   });
 
   testWidgets('màn đăng nhập có dòng "Chưa có tài khoản? Đăng ký" mở màn đăng ký', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const NoMotion(); // nền trôi lặp mãi nên pumpAndSettle cần tắt chuyển động
+    addTearDown(t.platformDispatcher.clearAllTestValues);
     await t.pumpWidget(const MaterialApp(home: LoginScreen()));
     await t.pumpAndSettle();
     expect(find.text('Chưa có tài khoản?'), findsOneWidget);
