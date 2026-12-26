@@ -246,7 +246,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         // Phần dưới chiếm tối đa 60% chiều cao: ô nhập luôn thấy được, thanh chọn nhanh tự cuộn khi bàn phím hoặc chữ lớn làm hết chỗ.
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: box.maxHeight * .6),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (proposals.isEmpty) // có thẻ lịch rồi thì nhường chỗ cho thẻ và nút Lưu
               Flexible(
                 child: SingleChildScrollView(
