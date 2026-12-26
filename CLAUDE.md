@@ -23,18 +23,20 @@ Thư viện ngoài chỉ gồm `supabase_flutter`, `flutter_local_notifications`
 Đầu mỗi file trong `lib/` có 1–3 dòng chú thích: file làm gì, dùng kiến thức Lesson nào.
 
 ## Cấu trúc
+Chi tiết, kèm sơ đồ và mô tả từng file: `SO_DO_DO_AN.md`.
 ```
-lib/main.dart                    khởi động, theme, chọn màn đăng nhập hay màn chính
-lib/config.dart                  (có sẵn)
-lib/models/schedule_item.dart    abstract ScheduleItem; StudyEvent, ExamEvent, WorkShift, PersonalEvent kế thừa; mixin Remindable
-lib/models/work_case.dart        WorkCase, CaseMessage
-lib/data/app_store.dart          abstract AppStore
-lib/data/memory_store.dart       dữ liệu mẫu, dùng cho demo và test
-lib/data/supabase_store.dart     đọc/ghi Supabase
-lib/services/reminders.dart      thông báo nhắc lịch
-lib/services/eta.dart            đọc ETA từ tin nhắn
-lib/screens/                     login, home, calendar, schedule_form, work, case_detail, settings
-test/
+lib/main.dart, config.dart, links.dart
+lib/models/      schedule_item (abstract ScheduleItem + 4 lớp con + mixin Remindable), work_case, holiday (+ holiday.g.dart)
+lib/data/        app_store (abstract), memory_store (dữ liệu mẫu cho DEMO và test), supabase_store
+lib/services/    reminders, eta, yui_says, assistant, holidays, backup, quick_pick
+lib/screens/
+  a_dang_nhap/   login_screen, password_field, reset_password_screen, yui_face
+  b_lich/        home_screen, calendar_screen, schedule_form, search_screen
+  c_nho_yui/     assistant_screen, quick_pick_bar
+  d_cong_viec/   work_screen, case_detail_screen
+  e_cai_dat/     settings_screen, links_screen
+  chung/         ui, yui_lottie
+test/            a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/ logic/, test_helpers.dart
 ```
 
 ## Chức năng
@@ -82,8 +84,8 @@ Xem `SKILLS.md`. Cái nào máy chưa cài thì bỏ qua và ghi lại, đừng 
 - Đừng báo "xong" cho việc chưa chạy thử. Chưa kiểm tra được thì ghi là chưa.
 
 ## Sau mỗi lần sửa (luôn làm)
-- Giữ thư mục gọn theo cấu trúc trong `CAU_TRUC.md`. File mới đặt đúng thư mục chức năng; file đã sai chỗ thì chuyển và sửa import (không đổi logic khi chuyển).
-- Cập nhật `CAU_TRUC.md` nếu cây thư mục đổi, và ghi một mục vào đầu `THAY_DOI.md`: ngày, file thêm / sửa / chuyển, mỗi file 1 dòng lý do. Chiến dùng file này để review code.
+- Giữ đúng cấu trúc thư mục ở `SO_DO_DO_AN.md`. File mới đặt đúng thư mục chức năng; file đã sai chỗ thì chuyển và sửa import (không đổi logic khi chuyển).
+- Cập nhật sơ đồ trong `SO_DO_DO_AN.md` nếu cây thư mục đổi, và ghi một mục vào đầu `THAY_DOI.md`: ngày, file thêm / sửa / chuyển, mỗi file 1 dòng lý do. Chiến dùng file này để review code.
 
 ## Xong khi
 1. `flutter analyze` không có lỗi và cảnh báo.

@@ -8,8 +8,8 @@ Gồm 2 phần: **Lịch** (lịch học, lịch thi, ca làm, cá nhân, có nh
 ## Cách chạy trong VS Code
 
 1. Cài Flutter SDK, mở thư mục `YuiLich` trong VS Code, cài extension **Flutter** và **Dart**.
-2. Mở terminal: `flutter pub get`.
-3. Bật máy ảo Android (Ctrl+Shift+P → *Flutter: Launch Emulator*), hoặc cắm điện thoại.
+2. Mở terminal: `flutter pub get`. (Đã có sẵn `holiday.g.dart`; chỉ chạy `build_runner` khi sửa model, xem bước 7.)
+3. Bật máy ảo Android (Ctrl+Shift+P → *Flutter: Launch Emulator*), hoặc cắm điện thoại bật gỡ lỗi USB. Kiểm tra máy được nhận: `flutter devices`.
 4. **Bản DEMO** (không cần mạng, không cần đăng nhập, có dữ liệu mẫu quanh hôm nay):
    `flutter run --dart-define=DEMO=true`
 5. **Bản thật** (đăng nhập Supabase): `flutter run`. Nút "Nhờ Yui" ở bản này gọi Edge Function `ai-schedule`, cần khóa Gemini đã cài trong Secrets của Supabase (không nằm trong app). Ở bản DEMO, "Nhờ Yui" dùng trợ lý mẫu có sẵn: câu đầu Yui hỏi lại, câu sau ra lịch.
@@ -18,69 +18,30 @@ Gồm 2 phần: **Lịch** (lịch học, lịch thi, ca làm, cá nhân, có nh
 
 Muốn bấm F5 trong VS Code với bản DEMO: tạo `.vscode/launch.json` có `"args": ["--dart-define=DEMO=true"]`.
 
-## Các màn hình
+## Sơ đồ và bảng tra
 
-| Màn hình | File | Mô tả |
-|---|---|---|
-| Đăng nhập | `lib/screens/login_screen.dart` | Email + mật khẩu, Đăng nhập / Đăng ký, lỗi tiếng Việt. Yui nhìn theo con trỏ, nhìn xuống khi gõ email, nhắm mắt khi gõ mật khẩu đang ẩn |
-| Ô mật khẩu | `lib/screens/password_field.dart` | Ô nhập có nút hiện/ẩn mật khẩu, dùng ở màn đăng nhập và màn quên mật khẩu |
-| Mặt Yui | `lib/screens/yui_face.dart` | Vẽ đôi mắt (mở, nhìn theo hướng, nhắm) đè lên ảnh `yui.png` |
-| Quên mật khẩu | `lib/screens/reset_password_screen.dart` | Gửi email đặt lại, dán liên kết trong email, nhập mật khẩu mới |
-| Màn chính | `lib/screens/home_screen.dart` | Tải dữ liệu, 3 tab, huy hiệu số vụ đang mở, ảnh nền |
-| Lịch (tab 1) | `lib/screens/calendar_screen.dart` | Chuyển Tuần/Tháng (chấm đỏ nếu có lịch thi), đổi ngày bằng chạm/vuốt/mũi tên có animation trượt, thẻ "Tiếp theo" có Yui nói và nhìn theo, trục thời gian, nút "+" và "Nhờ Yui" |
-| Tìm kiếm | `lib/screens/search_screen.dart` | Tìm theo tên, địa điểm, ghi chú; không cần gõ dấu; sắp tới xếp trước, đã qua xếp sau |
-| Nhờ Yui (trợ lý AI) | `lib/screens/assistant_screen.dart` | Chat với Yui, thẻ lịch đề xuất (Sửa/Bỏ), báo trùng giờ, nút "Lưu N lịch". AI không tự lưu |
-| Thêm/sửa lịch | `lib/screens/schedule_form.dart` | Loại, giờ, qua đêm, điền nhanh theo tiết, nhắc, lặp tuần, báo trùng giờ, xóa |
-| Công việc (tab 2) | `lib/screens/work_screen.dart` | Lọc Đang mở / Đã đóng, chấm đỏ-vàng-xanh, nhãn Ưu tiên, tạo vụ |
-| Chi tiết vụ | `lib/screens/case_detail_screen.dart` | Tin nhắn, ETA, nộp report, đóng/mở lại/xóa |
-| Cài đặt (tab 3) | `lib/screens/settings_screen.dart` | Sáng/tối/hệ thống, 4 màu, 2 ảnh nền, **Sao lưu lịch**, **Khôi phục từ JSON**, Liên kết & thông tin, đăng xuất |
-| Liên kết & thông tin | `lib/screens/links_screen.dart`, `lib/links.dart` | Danh sách link (Sao chép / Mở bằng trình duyệt), phiên bản app, DEMO hay Supabase, email đang đăng nhập. Không hiện khóa nào |
-| Hoạt hình Lottie | `lib/screens/yui_lottie.dart`, `assets/lottie/` | 3 chấm nảy khi Yui đang nghĩ, ngôi sao lấp lánh ở màn trống và sau khi lưu lịch AI; giảm chuyển động thì đứng yên |
+Toàn bộ sơ đồ nằm trong **[SO_DO_DO_AN.md](SO_DO_DO_AN.md)** (GitHub tự vẽ Mermaid):
 
-Ảnh chụp máy ảo nằm trong thư mục `anh_chup/`.
+1. Kiến trúc tổng quan: App ↔ Supabase (Auth, Database có RLS, Edge Function `ai-schedule`) ↔ Gemini; API ngày lễ; thông báo trên máy.
+2. Luồng màn hình.
+3. Luồng "Nhờ Yui" (chọn nhanh hoặc gõ → Edge Function → Gemini → thẻ đề xuất → Lưu).
+4. Dữ liệu (4 bảng, quan hệ, cột chính).
+5. Lớp model (`ScheduleItem`, `Remindable`, `AppStore`).
+6. Cây thư mục theo thứ tự nên đọc, mỗi file một dòng "làm gì · Lesson nào".
+7. Bảng tính năng → Lesson → file.
 
-## Tính năng → Lesson → File
+Ảnh chụp máy ảo nằm trong thư mục `anh_chup/` (lịch, form, công việc, chi tiết vụ, cài đặt, chế độ tối, đăng nhập, Nhờ Yui, liên kết, ngày lễ, sao lưu, Lottie, chọn nhanh).
 
-| Tính năng | Lesson | File |
-|---|---|---|
-| 4 loại lịch kế thừa `ScheduleItem` (abstract) | 3 | `lib/models/schedule_item.dart` |
-| Mixin `Remindable` tính giờ nhắc | 3 | `lib/models/schedule_item.dart` |
-| enum loại lịch, `List`, `switch` đổi loại → nhãn/biểu tượng | 2 | `schedule_item.dart`, `lib/screens/ui.dart` |
-| Ca qua đêm, lặp tuần, kiểm tra trùng giờ | 2, 3 | `schedule_item.dart` (`computeEnd`, `weeklySeries`, `conflictsOf`) |
-| Điền nhanh theo tiết (`const periodTimes`) | 2 | `schedule_item.dart` |
-| Vụ công việc, từ khóa ưu tiên (regex) | 2, 3 | `lib/models/work_case.dart` |
-| Đọc ETA từ tin nhắn | 2, 3 | `lib/services/eta.dart` |
-| Kho dữ liệu: `abstract AppStore` + 2 cách cài | 3 | `lib/data/app_store.dart`, `memory_store.dart`, `supabase_store.dart` |
-| `async/await`, `Future`, báo lỗi tiếng Việt | 3 | `supabase_store.dart`, các màn hình |
-| Thông báo nhắc lịch (app đóng vẫn báo) | 3 | `lib/services/reminders.dart` + `android/app/src/main/AndroidManifest.xml` |
-| Giao diện: Container, Row, Column, Stack, Text, Image, Button, Icon | 4 | `calendar_screen.dart`, `work_screen.dart`, `home_screen.dart`… |
-| `StatelessWidget` / `StatefulWidget`, `setState`, `initState`/`dispose` | 5 | mọi màn hình trong `lib/screens/` |
-| `Navigator.push` / `pop` (mở form, chi tiết vụ) | 5 | `calendar_screen.dart`, `work_screen.dart`, `schedule_form.dart` |
-| Truyền callback giữa các màn (`onChanged`, `onSettings`) | 5 | `home_screen.dart` và các tab |
-| Yui nhắm/mở mắt, nhìn theo con trỏ (`FocusNode`, `Listener`, `TweenAnimationBuilder`) | 4, 5, 6 | `login_screen.dart`, `yui_face.dart` |
-| Vẽ đôi mắt bằng `CustomPaint` (**ngoài lesson**, xem câu hỏi bên dưới) | — | `yui_face.dart` |
-| Hiện/ẩn mật khẩu | 5 | `password_field.dart` |
-| Quên mật khẩu: gửi email → dán liên kết → đổi mật khẩu | 3, 5 | `reset_password_screen.dart` |
-| Assets (ảnh, font) khai báo trong pubspec | 6 | `pubspec.yaml`, `assets/` |
-| Tương tác chạm (`InkWell`, chọn ngày, chọn màu) | 6 | `calendar_screen.dart`, `settings_screen.dart` |
-| Theme sáng/tối, màu, ảnh nền, lưu `user_settings` | 4, 5 | `lib/main.dart`, `settings_screen.dart` |
-| Chuỗi lặp: `seriesId` (UUID v4 từ `Random.secure()`), xóa "chỉ lịch này / từ đây trở đi / cả chuỗi" | 2, 3 | `schedule_item.dart` (`newUuid`, `weeklySeries`), `schedule_form.dart`, `app_store.dart` (`deleteSeries`) |
-| Xem tháng, đổi tháng không nhảy cóc (`addMonths`) | 2, 4, 5 | `calendar_screen.dart`, `ui.dart` |
-| Tìm kiếm bỏ dấu tiếng Việt (`foldText`) | 2 | `search_screen.dart` |
-| Animation đổi ngày bằng `AnimatedSwitcher` + `SlideTransition` + `FadeTransition` (**ngoài lesson**) | — | `calendar_screen.dart` |
-| Giảm chuyển động (`MediaQuery.disableAnimationsOf`) | 5 | `calendar_screen.dart` |
-| `Timer` hẹn giờ: chớp mắt, nhìn thẳng lại sau 1,5 giây, cập nhật câu mỗi 30 giây (hủy ở `dispose`) | 3, 5 | `calendar_screen.dart` |
-| Câu Yui nói: hàm thuần `yuiSays` (if theo thứ tự ưu tiên) | 2, 3 | `lib/services/yui_says.dart` |
-| Trợ lý AI: `abstract Assistant`, `SupabaseAssistant` (gọi Edge Function), `DemoAssistant` | 3 | `lib/services/assistant.dart` |
-| Đổi JSON của AI thành lịch (`proposalFromJson`), báo trùng giờ giữa các lịch đề xuất | 2, 3 | `assistant.dart` |
-| Màn chat, thẻ đề xuất, lưu một lần ghi | 4, 5 | `assistant_screen.dart` |
-| Thêm thư viện từ pub.dev (`flutter pub add`, `pubspec.yaml`, `pubspec.lock`) | 8 | `pubspec.yaml` |
-| Hoạt hình Lottie từ file JSON trong assets | 8 | `lib/screens/yui_lottie.dart`, `assets/lottie/*.json` |
-| Mở link ngoài app, sao chép (`url_launcher`, `Clipboard`) | 8 | `lib/screens/links_screen.dart`, `lib/links.dart` |
-| Gọi REST API bằng `dio` (GET, timeout, bắt lỗi), dự phòng khi lỗi mạng | 8, 9 | `lib/services/holidays.dart`, `assets/holidays_vn.json` |
-| Model `Holiday` sinh `fromJson`/`toJson` bằng `json_serializable` + `build_runner` | 9 | `lib/models/holiday.dart`, `holiday.g.dart` |
-| `jsonEncode` / `jsonDecode`: sao lưu và khôi phục lịch, kiểm tra từng dòng | 9 | `lib/services/backup.dart`, `settings_screen.dart` |
-| Ngày lễ trên lịch (chữ số đỏ, dòng 🎉) và luật "Mai là … nè!" của Yui | 2, 9 | `calendar_screen.dart`, `yui_says.dart` |
+## Cấu trúc thư mục `lib/`
+
+```
+lib/main.dart, config.dart, links.dart
+lib/models/     schedule_item, work_case, holiday (+ holiday.g.dart)
+lib/data/       app_store, memory_store, supabase_store
+lib/services/   reminders, eta, yui_says, assistant, holidays, backup, quick_pick
+lib/screens/    a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/
+test/           a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/ logic/ test_helpers.dart
+```
 
 ## Câu hỏi thầy có thể hỏi
 
@@ -154,7 +115,7 @@ Mỗi tuần là một dòng riêng trong bảng `schedules`. Từ 2 tuần tr�
 Hàm `foldText` đổi chữ thường và thay mọi chữ có dấu thành chữ không dấu (bảng `à á ạ … → a`, `đ → d`) cho cả chữ cần tìm lẫn nội dung lịch, rồi kiểm tra nội dung có chứa mọi từ đã gõ không.
 
 **Yui nói câu gì do đâu?**
-Hàm thuần `yuiSays(items, selectedDay, now)` ở `lib/services/yui_says.dart` kiểm tra 7 trường hợp theo thứ tự (đang diễn ra, sắp bắt đầu trong 60 phút, mai là ngày lễ, đang xem ngày khác, có thi trong 14 ngày, hôm nay còn lịch, rảnh) và trả về câu đầu tiên đúng. Số ngày tính theo ngày trên lịch chứ không theo 24 giờ. Viết thành hàm thuần nên test được, không cần mở giao diện.
+Hàm thuần `yuiSays(items, selectedDay, now)` ở `lib/services/yui_says.dart` kiểm tra 8 trường hợp theo thứ tự (đang diễn ra, sắp bắt đầu trong 60 phút, mai là ngày lễ, đang xem một ngày lễ, đang xem ngày khác, có thi trong 14 ngày, hôm nay còn lịch, rảnh) và trả về câu đầu tiên đúng. Số ngày tính theo ngày trên lịch chứ không theo 24 giờ. Viết thành hàm thuần nên test được, không cần mở giao diện.
 
 **Vì sao chớp mắt dùng `Timer` hẹn một lần rồi hẹn lại, không dùng `Timer.periodic`?**
 Để mỗi lần chớp cách nhau ngẫu nhiên 3–6 giây. Mọi `Timer` đều bị `cancel()` trong `dispose()`, nếu không thì sau khi thoát màn hình nó vẫn chạy và gọi `setState` trên màn đã hủy.
@@ -186,3 +147,9 @@ Mặc định Android cho sao lưu dữ liệu app lên đám mây của Google,
 
 **Vì sao import `material_ui` thay vì `flutter/material.dart`?**
 Flutter 3.50 tách Material ra gói `material_ui` và đánh dấu `flutter/material.dart` là deprecated. Các widget (Scaffold, Row, Text…) dùng y như trong lesson.
+
+**Chọn nhanh ở màn Nhờ Yui hoạt động thế nào? Sao không gọi AI ngay khi bấm?**
+Thanh chọn nhanh hỏi 7 bước theo thứ tự (việc gì + tên, ngày, giờ bắt đầu, kéo dài, ở đâu, nhắc trước, lặp lại); chọn tiết thì bỏ bước kéo dài vì tiết đã có giờ kết thúc. Mọi tính toán (bước kế tiếp, T2…CN, giờ kết thúc hôm sau, câu tóm tắt, câu gửi Yui) nằm trong các hàm thuần ở `lib/services/quick_pick.dart`, nên test được mà không cần mở giao diện. Bấm chọn chỉ cập nhật một biến `pick` bằng `setState`; chỉ khi bấm **Gửi cho Yui** mới ghép thành câu đầy đủ ("từ 06:45 tới 09:00") rồi gọi `Assistant.ask`, như khi gõ tay. Yui hỏi lại thì thanh hiện nút của bước còn thiếu, người dùng bấm rồi gửi tiếp.
+
+**Vì sao ô nhập vẫn luôn thấy dù chữ lớn hoặc bàn phím mở?**
+Phần dưới màn Nhờ Yui bọc trong `ConstrainedBox` tối đa 60% chiều cao: ô nhập cố định ở đáy, còn thanh chọn nhanh nằm trong `SingleChildScrollView` nên tự cuộn khi hết chỗ. Nhờ vậy không tràn ở bề rộng 360 và chữ x2 (có test).
