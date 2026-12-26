@@ -1,4 +1,4 @@
-// Tab Cài đặt: sáng/tối/hệ thống, 4 màu chủ đạo, 2 ảnh nền, liên kết, sao lưu/khôi phục JSON, đăng xuất. Lưu vào user_settings.
+// Tab Cài đặt: hồ sơ, sáng/tối/hệ thống, 4 màu chủ đạo, 2 ảnh nền, sao lưu/khôi phục JSON, đăng xuất. Lưu vào user_settings.
 // Kiến thức: Lesson 9 (jsonEncode/jsonDecode qua backup.dart), Lesson 4 (Wrap, Container, Image), Lesson 5 (StatefulWidget, setState, callback), Lesson 6 (asset, chạm).
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +8,6 @@ import '../../data/supabase_store.dart';
 import '../../models/profile.dart';
 import '../../models/schedule_item.dart';
 import '../../services/backup.dart';
-import 'links_screen.dart';
 import '../chung/ui.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -258,13 +257,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Text('Dữ liệu', style: Theme.of(context).textTheme.titleMedium),
           ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.upload_file), title: const Text('Sao lưu lịch'), subtitle: const Text('Tạo chuỗi JSON để sao chép'), onTap: backup),
           ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.download), title: const Text('Khôi phục từ JSON'), subtitle: const Text('Dán chuỗi đã sao lưu, chỉ thêm lịch'), onTap: saving ? null : restore),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.link),
-            title: const Text('Liên kết & thông tin'),
-            subtitle: const Text('Supabase, API, pub.dev, phiên bản app'),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LinksScreen(email: widget.email))),
-          ),
           const SizedBox(height: 24),
           if (widget.onSignOut != null)
             OutlinedButton.icon(

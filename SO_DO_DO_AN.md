@@ -59,7 +59,6 @@ flowchart TD
   TabLich --> Yui["Nhờ Yui<br/>chọn nhanh hoặc gõ"]
   Yui -- "Sửa thẻ đề xuất" --> Form
   TabViec --> Case["Chi tiết vụ<br/>tin nhắn, ETA, report"]
-  TabCaiDat --> Links["Liên kết và thông tin"]
   TabCaiDat --> Backup["Sao lưu / Khôi phục JSON"]
   TabCaiDat -- "Đăng xuất" --> Login
 ```
@@ -255,11 +254,9 @@ classDiagram
 | 30 | `lib/screens/d_cong_viec/work_screen.dart` | Tab Công việc: danh sách vụ, lọc, tạo vụ | 3, 4, 5 |
 | 31 | `lib/screens/d_cong_viec/case_detail_screen.dart` | Chi tiết vụ: tin, ETA, report, đóng/mở lại | 3, 4, 5 |
 | 32 | `lib/screens/e_cai_dat/settings_screen.dart` | Cài đặt: thẻ Hồ sơ, giao diện, sao lưu/khôi phục, đăng xuất | 4, 5, 6, 9 |
-| 33 | `lib/screens/e_cai_dat/links_screen.dart` | Liên kết và thông tin app | 3, 4, 8 |
-| 34 | `lib/links.dart` | Danh sách `AppLink` (thêm link chỉ cần thêm một dòng) | 2, 8 |
-| 35 | `assets/` | `yui.png`, ảnh nền, font Roboto, `holidays_vn.json`, `lottie/*.json` | 6, 8 |
-| 36 | `supabase/schema.sql`, `supabase/functions/ai-schedule/` | Bảng + RLS, Edge Function gọi Gemini | — |
-| 37 | `test/` | `logic/`, `a_dang_nhap/`, `b_lich/`, `c_nho_yui/`, `d_cong_viec/`, `e_cai_dat/`, `chung/`, `test_helpers.dart` | — |
+| 33 | `assets/` | `yui.png`, ảnh nền, font Roboto, `holidays_vn.json`, `lottie/*.json` | 6, 8 |
+| 34 | `supabase/schema.sql`, `supabase/functions/ai-schedule/` | Bảng + RLS, Edge Function gọi Gemini | — |
+| 35 | `test/` | `logic/`, `a_dang_nhap/`, `b_lich/`, `c_nho_yui/`, `d_cong_viec/`, `e_cai_dat/`, `chung/`, `test_helpers.dart` | — |
 
 Thư mục `lib/screens/` chia theo chức năng, chữ cái đầu cho biết thứ tự dùng trong app: a đăng nhập, b lịch, c nhờ Yui, d công việc, e cài đặt, `chung` là phần dùng chung. Thư mục `test/` chia y như vậy.
 
@@ -298,8 +295,6 @@ Nội dung từng Lesson theo `CLAUDE.md` và `SKILLS.md`: 2 là class/enum/List
 | Theme sáng/tối, màu, ảnh nền, lưu `user_settings` | 4, 5 | `lib/main.dart`, `settings_screen.dart` |
 | Thêm thư viện từ pub.dev (`flutter pub add`, `pubspec.lock`) | 8 | `pubspec.yaml` |
 | Hoạt hình Lottie từ file JSON trong assets | 8 | `lib/screens/chung/yui_lottie.dart`, `assets/lottie/` |
-| Mở link ngoài app, sao chép (`url_launcher`, `Clipboard`) | 8 | `lib/screens/e_cai_dat/links_screen.dart`, `lib/links.dart` |
-| Gọi REST API bằng `dio`, dự phòng khi lỗi mạng | 8, 9 | `lib/services/holidays.dart`, `assets/holidays_vn.json` |
 | Model `Holiday` bằng `json_serializable` + `build_runner` | 9 | `lib/models/holiday.dart`, `holiday.g.dart` |
 | `jsonEncode` / `jsonDecode`: sao lưu và khôi phục lịch | 9 | `lib/services/backup.dart`, `settings_screen.dart` |
 | Ngày lễ trên lịch, Yui nói "Mai là … nè!" và khi xem ngày lễ | 2, 9 | `calendar_screen.dart`, `yui_says.dart` |

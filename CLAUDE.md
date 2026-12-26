@@ -25,7 +25,7 @@ Thư viện ngoài chỉ gồm `supabase_flutter`, `flutter_local_notifications`
 ## Cấu trúc
 Chi tiết, kèm sơ đồ và mô tả từng file: `SO_DO_DO_AN.md`.
 ```
-lib/main.dart, config.dart, links.dart
+lib/main.dart, config.dart
 lib/models/      schedule_item (abstract ScheduleItem + 4 lớp con + mixin Remindable), work_case, profile, holiday (+ holiday.g.dart)
 lib/data/        app_store (abstract), memory_store (dữ liệu mẫu cho DEMO và test), supabase_store
 lib/services/    reminders, eta, yui_says, assistant, holidays, backup, quick_pick
@@ -34,7 +34,7 @@ lib/screens/
   b_lich/        home_screen, calendar_screen, schedule_form, search_screen
   c_nho_yui/     assistant_screen, quick_pick_bar
   d_cong_viec/   work_screen, case_detail_screen
-  e_cai_dat/     settings_screen, links_screen
+  e_cai_dat/     settings_screen
   chung/         ui, yui_lottie
 test/            a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/ logic/, test_helpers.dart
 ```

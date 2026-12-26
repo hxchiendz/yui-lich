@@ -20,5 +20,4 @@ Thêm Context7 nếu thiếu: `claude mcp add context7 -- npx -y @upstash/contex
 |---|---|
 | lottie | Hoạt hình Yui đang nghĩ, màn trống |
 | dio | Gọi API ngày lễ (REST GET) |
-| url_launcher | Mở link trong màn Liên kết |
 | json_annotation + json_serializable + build_runner | Sinh fromJson/toJson cho model Holiday |

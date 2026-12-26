@@ -31,18 +31,36 @@ Toàn bộ sơ đồ nằm trong **[SO_DO_DO_AN.md](SO_DO_DO_AN.md)** (GitHub t�
 6. Cây thư mục theo thứ tự nên đọc, mỗi file một dòng "làm gì · Lesson nào".
 7. Bảng tính năng → Lesson → file.
 
-Ảnh chụp máy ảo nằm trong thư mục `anh_chup/` (lịch, form, công việc, chi tiết vụ, cài đặt, chế độ tối, đăng nhập, Nhờ Yui, liên kết, ngày lễ, sao lưu, Lottie, chọn nhanh).
+Ảnh chụp máy ảo nằm trong thư mục `anh_chup/` (lịch, form, công việc, chi tiết vụ, cài đặt, chế độ tối, đăng nhập, Nhờ Yui, ngày lễ, sao lưu, Lottie, chọn nhanh).
 
 ## Cấu trúc thư mục `lib/`
 
 ```
-lib/main.dart, config.dart, links.dart
+lib/main.dart, config.dart
 lib/models/     schedule_item, work_case, profile, holiday (+ holiday.g.dart)
 lib/data/       app_store, memory_store, supabase_store
 lib/services/   reminders, eta, yui_says, assistant, holidays, backup, quick_pick
 lib/screens/    a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/
 test/           a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/ logic/ test_helpers.dart
 ```
+
+## Liên kết
+
+App không còn màn "Liên kết"; các địa chỉ hay dùng khi làm và bảo vệ đồ án nằm ở đây. Không có khóa hay mật khẩu nào trong bảng.
+
+| Tên | Link | Dùng để |
+|---|---|---|
+| GitHub repo | https://github.com/hxchiendz/yui-lich | Xem toàn bộ code và lịch sử commit |
+| Supabase: tổng quan | https://supabase.com/dashboard/project/zvebwqtzwkldjmmhiwkd | Trang chính của project |
+| Supabase: bảng dữ liệu | https://supabase.com/dashboard/project/zvebwqtzwkldjmmhiwkd/editor | Xem và sửa các bảng lịch, vụ việc, hồ sơ |
+| Supabase: người dùng | https://supabase.com/dashboard/project/zvebwqtzwkldjmmhiwkd/auth/users | Danh sách tài khoản đăng nhập |
+| Supabase: Edge Functions | https://supabase.com/dashboard/project/zvebwqtzwkldjmmhiwkd/functions | Hàm `ai-schedule` cho màn Nhờ Yui |
+| Supabase: Secrets | https://supabase.com/dashboard/project/zvebwqtzwkldjmmhiwkd/functions/secrets | Nơi cất khóa Gemini phía máy chủ |
+| API URL của app | https://zvebwqtzwkldjmmhiwkd.supabase.co | Địa chỉ máy chủ mà app gọi |
+| Địa chỉ hàm AI | https://zvebwqtzwkldjmmhiwkd.supabase.co/functions/v1/ai-schedule | Edge Function nhận câu của người dùng |
+| Google AI Studio | https://aistudio.google.com/apikey | Nơi tạo khóa Gemini (khóa chỉ để ở Secrets) |
+| API ngày lễ (Nager.Date) | https://date.nager.at | Nguồn ngày lễ Việt Nam trên lịch |
+| pub.dev | https://pub.dev | Kho thư viện Dart và Flutter |
 
 ## Câu hỏi thầy có thể hỏi
 
@@ -123,7 +141,7 @@ Hàm thuần `yuiSays(items, selectedDay, now)` ở `lib/services/yui_says.dart`
 
 
 **`pub.dev` là gì? Thêm thư viện thế nào?**
-pub.dev là kho thư viện chính thức của Dart/Flutter. Thêm bằng `flutter pub add tên_gói`; lệnh này ghi vào `pubspec.yaml` (khoảng phiên bản, ví dụ `^5.11.1`) và `pubspec.lock` (phiên bản đã khóa thật sự) rồi tải về. Đợt này thêm `lottie`, `dio`, `url_launcher`, `json_annotation`, và hai gói chỉ dùng lúc phát triển là `build_runner`, `json_serializable` (nằm ở `dev_dependencies`, không vào app).
+pub.dev là kho thư viện chính thức của Dart/Flutter. Thêm bằng `flutter pub add tên_gói`; lệnh này ghi vào `pubspec.yaml` (khoảng phiên bản, ví dụ `^5.11.1`) và `pubspec.lock` (phiên bản đã khóa thật sự) rồi tải về. Đợt này thêm `lottie`, `dio`, `json_annotation`, và hai gói chỉ dùng lúc phát triển là `build_runner`, `json_serializable` (nằm ở `dev_dependencies`, không vào app).
 
 **`dio` khác gì gói `http`? Gọi API ngày lễ thế nào?**
 `dio` là thư viện gọi HTTP có sẵn timeout, bắt lỗi theo trạng thái (404 → `DioException`) và tự giải mã JSON. `Dio().get('https://date.nager.at/api/v3/PublicHolidays/2026/VN')` trả về `List` các Map; mỗi Map đưa vào `Holiday.fromJson`. App chỉ gửi **năm**, không gửi lịch của người dùng. Lỗi mạng hoặc API không có thì dùng file `assets/holidays_vn.json` cùng định dạng.
@@ -139,9 +157,6 @@ Thay vì viết tay `fromJson`/`toJson`, ta ghi `@JsonSerializable()` lên class
 
 **Lottie là gì? Sao file là JSON?**
 Lottie là định dạng hoạt hình vector mô tả bằng JSON (hình, màu, keyframe theo thời gian). Thư viện `lottie` đọc file và vẽ lại, nhẹ hơn video/GIF. Hai file trong `assets/lottie/` (3 chấm nảy, ngôi sao) do app tự viết tay, vẽ màu trắng rồi tô theo màu chủ đạo bằng `ColorFiltered`. Bật "giảm chuyển động" thì `animate: false`, chỉ hiện khung hình đầu.
-
-**`url_launcher` cần gì thêm trên Android?**
-Từ Android 11, app phải khai báo trong `AndroidManifest.xml` (`<queries>` với `VIEW` + scheme `https`) thì mới hỏi được máy có trình duyệt nào mở link. `launchUrl(..., mode: LaunchMode.externalApplication)` mở bằng trình duyệt ngoài; trả về `false` hoặc lỗi thì app báo bằng SnackBar, không crash.
 
 **Vì sao `allowBackup="false"`?**
 Mặc định Android cho sao lưu dữ liệu app lên đám mây của Google, kèm cả phiên đăng nhập. Tắt đi để token đăng nhập không bị chép sang nơi khác.
