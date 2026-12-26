@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/schedule_item.dart';
 import '../../services/quick_pick.dart';
+import '../chung/theme.dart';
 import '../chung/ui.dart';
 
 class QuickPickBar extends StatelessWidget {
@@ -31,14 +32,14 @@ class QuickPickBar extends StatelessWidget {
   final VoidCallback onSend;
 
   static const _titles = {
-    PickStep.kind: 'Việc gì?',
-    PickStep.name: 'Tên gì?',
-    PickStep.day: 'Ngày nào?',
-    PickStep.start: 'Bắt đầu lúc?',
-    PickStep.length: 'Kéo dài bao lâu?',
-    PickStep.place: 'Ở đâu?',
-    PickStep.remind: 'Nhắc trước?',
-    PickStep.repeat: 'Lặp lại?',
+    PickStep.kind: 'Việc gì',
+    PickStep.name: 'Tên gì',
+    PickStep.day: 'Ngày nào',
+    PickStep.start: 'Bắt đầu lúc',
+    PickStep.length: 'Kéo dài bao lâu',
+    PickStep.place: 'Ở đâu',
+    PickStep.remind: 'Nhắc trước',
+    PickStep.repeat: 'Lặp lại',
   };
 
   Future<int?> _pickTime(BuildContext context) async {
@@ -102,13 +103,17 @@ class QuickPickBar extends StatelessWidget {
     final options = _options(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (!pick.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(pick.summary, key: const Key('quickSummary'), style: TextStyle(fontWeight: FontWeight.w500, color: scheme.primary))),
-      if (step != null) Text('Bước ${stepNumber(step!)}/7: ${_titles[step]}', key: const Key('quickTitle'), style: TextStyle(color: scheme.onSurfaceVariant)),
+      if (step != null) ...[
+        Text('Bước ${stepNumber(step!)}/7 · ${_titles[step]}', key: const Key('quickTitle'), style: TextStyle(fontSize: Sizes.body, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+        const SizedBox(height: Space.xs),
+        ClipRRect(borderRadius: BorderRadius.circular(2), child: LinearProgressIndicator(key: const Key('quickProgress'), value: stepNumber(step!) / 7, minHeight: 3)),
+      ],
       if (typingName && step == PickStep.name) Text('Gõ tên vào ô bên dưới rồi bấm nút gửi.', style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
       const SizedBox(height: 4),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final (label, onTap) in options)
           OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), shape: const StadiumBorder()),
             onPressed: enabled ? onTap : null,
             child: Text(label),
           ),
@@ -117,7 +122,7 @@ class QuickPickBar extends StatelessWidget {
         if (!pick.isEmpty) TextButton(key: const Key('quickBack'), onPressed: enabled ? () => onChanged(pick.back()) : null, child: const Text('Quay lại')),
         if (!pick.isEmpty) TextButton(key: const Key('quickReset'), onPressed: enabled ? () => onChanged(const QuickPick()) : null, child: const Text('Làm lại')),
         if (pick.message != null)
-          FilledButton(key: const Key('quickSend'), style: FilledButton.styleFrom(minimumSize: const Size(0, 40)), onPressed: enabled ? onSend : null, child: const Text('Gửi cho Yui')),
+          FilledButton(key: const Key('quickSend'), onPressed: enabled ? onSend : null, child: const Text('Gửi cho Yui')),
       ]),
       const SizedBox(height: 8),
     ]);

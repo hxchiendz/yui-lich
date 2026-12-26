@@ -173,6 +173,8 @@ void main() {
       await pumpApp(tester, store, assistant: bot);
       await openAssistant(tester);
       await say(tester, 'xếp giúp');
+      // thẻ đề xuất cao hơn nên thẻ đầu có thể nằm trên khung nhìn: cuộn lên tới khi thấy
+      await tester.scrollUntilVisible(find.textContaining('Trùng giờ với: Họp cũ'), -100, scrollable: find.byType(Scrollable).first);
       expect(find.textContaining('Trùng giờ với: Họp cũ'), findsOneWidget);
       expect(find.textContaining('lịch Yui đề xuất "Môn C"'), findsOneWidget);
       expect(find.textContaining('lịch Yui đề xuất "Môn B"'), findsOneWidget);

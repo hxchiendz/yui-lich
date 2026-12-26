@@ -153,46 +153,71 @@ class _AssistantScreenState extends State<AssistantScreen> {
     return Offset.zero;
   }
 
+  /// Bong bóng chat: bạn nói ở bên phải, nền màu chủ đạo; Yui nói ở bên trái, nền xám nhạt kèm Yui nhỏ. Góc gần người nói vuông lại.
   Widget bubble(String text, {required bool mine}) {
     final scheme = Theme.of(context).colorScheme;
-    return Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.all(12),
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .85),
-        decoration: BoxDecoration(color: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(16)),
-        child: Text(text, style: TextStyle(color: mine ? scheme.onPrimaryContainer : scheme.onSurface)),
+    const r = Radius.circular(Radii.card), tip = Radius.circular(4);
+    final body = Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * (mine ? .8 : .72)),
+      decoration: BoxDecoration(
+        color: mine ? scheme.primary : scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.only(topLeft: r, topRight: r, bottomLeft: mine ? r : tip, bottomRight: mine ? tip : r),
+      ),
+      child: Text(text, style: TextStyle(fontSize: Sizes.body, color: mine ? scheme.onPrimary : scheme.onSurface)),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.xs),
+      child: Row(
+        mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (!mine) ...[const YuiFace(size: 32), const SizedBox(width: Space.sm)],
+          Flexible(child: body),
+        ],
       ),
     );
   }
 
+  Widget proposalLine(IconData icon, String text, {Color? color, double size = Sizes.body}) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.xs),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 16, color: color ?? scheme.onSurfaceVariant),
+        const SizedBox(width: Space.sm),
+        Expanded(child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, color: color ?? scheme.onSurface))),
+      ]),
+    );
+  }
+
+  /// Thẻ lịch Yui đề xuất: cùng màu và icon theo loại như ở màn Lịch.
   Widget proposalCard(int index) {
     final scheme = Theme.of(context).colorScheme;
     final p = proposals[index];
     final item = p.item;
-    final bg = kindStyle(context, item.kind).tint(scheme);
-    final fg = scheme.onSurface;
+    final style = kindStyle(context, item.kind);
     final clash = conflicts[index];
     return Card(
       key: Key('proposal$index'),
-      color: bg,
+      color: style.tint(scheme),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card), side: BorderSide(color: style.accent.withValues(alpha: .5))),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Space.md),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            KindBadge(item.kind, size: 28),
-            const SizedBox(width: Space.sm),
-            Expanded(child: Text('${kindLabel(item.kind)}: ${item.title}', maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w700))),
+            KindBadge(item.kind, size: 36),
+            const SizedBox(width: Space.md),
+            Expanded(child: Text('${kindLabel(item.kind)}: ${item.title}', maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurface, fontWeight: FontWeight.w700, fontSize: Sizes.cardTitle))),
           ]),
-          const SizedBox(height: 4),
-          Text('${weekdayName(item.startsAt)}, ${fmtDate(item.startsAt)}', style: TextStyle(color: fg)),
-          Text('${fmtTime(item.startsAt)}–${fmtTime(item.endsAt)}${sameDay(item.startsAt, item.endsAt) ? '' : ' · kết thúc hôm sau'}', style: TextStyle(color: fg)),
-          if (item.place.isNotEmpty) Text(item.place, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg)),
-          Text('${remindLabel(item.remindMinutes)}${p.weeks >= 2 ? ' · lặp ${p.weeks} tuần' : ''}', style: TextStyle(color: fg, fontSize: 12)),
+          const SizedBox(height: Space.xs),
+          proposalLine(Icons.event, '${weekdayName(item.startsAt)}, ${fmtDate(item.startsAt)}'),
+          proposalLine(Icons.schedule, '${fmtTime(item.startsAt)}–${fmtTime(item.endsAt)}${sameDay(item.startsAt, item.endsAt) ? '' : ' · kết thúc hôm sau'}'),
+          if (item.place.isNotEmpty) proposalLine(Icons.place_outlined, item.place),
+          proposalLine(Icons.notifications_none, '${remindLabel(item.remindMinutes)}${p.weeks >= 2 ? ' · lặp ${p.weeks} tuần' : ''}', size: Sizes.caption),
           if (clash.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: Space.sm),
               child: Text('Trùng giờ với: ${clash.take(3).join('; ')}${clash.length > 3 ? '…' : ''}', style: TextStyle(color: scheme.error, fontWeight: FontWeight.w500)),
             ),
           Wrap(children: [

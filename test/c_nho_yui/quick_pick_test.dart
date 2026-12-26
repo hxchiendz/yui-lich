@@ -50,15 +50,15 @@ void main() {
     final done = Completer<AssistantReply>();
     final fake = FakeAssistant((_, _) => done.future);
     await open(tester, await store(), fake);
-    expect(title(tester), 'Bước 1/7: Việc gì?');
+    expect(title(tester), 'Bước 1/7 · Việc gì');
     await pick(tester, 'Lịch học');
-    expect(title(tester), 'Bước 1/7: Tên gì?');
+    expect(title(tester), 'Bước 1/7 · Tên gì');
     await pick(tester, 'Toán');
-    expect(title(tester), 'Bước 2/7: Ngày nào?');
+    expect(title(tester), 'Bước 2/7 · Ngày nào');
     await pick(tester, 'Mai');
-    expect(title(tester), 'Bước 3/7: Bắt đầu lúc?');
+    expect(title(tester), 'Bước 3/7 · Bắt đầu lúc');
     await pick(tester, 'Tiết 1-3');
-    expect(title(tester), 'Bước 5/7: Ở đâu?'); // bỏ bước 4
+    expect(title(tester), 'Bước 5/7 · Ở đâu'); // bỏ bước 4
     await pick(tester, 'A2-301');
     await pick(tester, '15 phút');
     await pick(tester, '10 tuần');
@@ -95,7 +95,7 @@ void main() {
     await pickAllWithPeriod(tester);
     await tester.tap(find.byKey(const Key('quickSend')));
     await tester.pumpAndSettle();
-    expect(title(tester), 'Bước 4/7: Kéo dài bao lâu?');
+    expect(title(tester), 'Bước 4/7 · Kéo dài bao lâu');
     expect(find.byKey(const Key('quickSummary')), findsOneWidget); // vẫn còn lựa chọn cũ
     await pick(tester, '2 tiếng');
     expect(find.byKey(const Key('quickSend')), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
     await tester.tap(find.byKey(const Key('send')));
     await tester.pumpAndSettle();
     expect(summary(tester), 'Lịch thi Cơ sở dữ liệu');
-    expect(title(tester), 'Bước 2/7: Ngày nào?');
+    expect(title(tester), 'Bước 2/7 · Ngày nào');
     expect(fake.calls, 0);
   });
 
@@ -122,13 +122,13 @@ void main() {
     await open(tester, await store(), FakeAssistant((_, _) async => const AssistantReply('', [])));
     await pick(tester, 'Lịch học');
     await pick(tester, 'Toán');
-    expect(title(tester), 'Bước 2/7: Ngày nào?');
+    expect(title(tester), 'Bước 2/7 · Ngày nào');
     await tester.tap(find.byKey(const Key('quickBack')));
     await tester.pumpAndSettle();
-    expect(title(tester), 'Bước 1/7: Tên gì?');
+    expect(title(tester), 'Bước 1/7 · Tên gì');
     await tester.tap(find.byKey(const Key('quickReset')));
     await tester.pumpAndSettle();
-    expect(title(tester), 'Bước 1/7: Việc gì?');
+    expect(title(tester), 'Bước 1/7 · Việc gì');
     expect(find.byKey(const Key('quickSummary')), findsNothing);
   });
 
