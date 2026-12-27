@@ -17,7 +17,7 @@ String describeError(Object e) {
     if (m.contains('already registered')) return 'Email này đã được đăng ký. Hãy đăng nhập.';
     if (m.contains('at least')) return 'Mật khẩu cần ít nhất 6 ký tự.';
     if (m.contains('valid email') || m.contains('invalid email')) return 'Email không hợp lệ.';
-    if (m.contains('expired') || m.contains('token not found') || m.contains('flow state') || m.contains('code challenge')) return 'Liên kết đã dùng hoặc hết hạn, hãy bấm Gửi lại thư.';
+    if (e.statusCode == 'otp_expired' || m.contains('expired') || m.contains('token not found') || m.contains('flow state') || m.contains('code challenge')) return 'Liên kết đã dùng hoặc hết hạn, hãy bấm Gửi lại thư.';
     if (m.contains('code verifier')) return 'Địa chỉ này chỉ dùng được trên máy đã bấm "Gửi email". Hãy gửi lại thư từ máy này.';
     if (m.contains('email rate limit')) return 'Đã hết lượt gửi thư (khoảng 2 thư mỗi giờ). Hãy đợi rồi thử lại.';
     if (m.contains('different from the old')) return 'Mật khẩu mới phải khác mật khẩu cũ.';

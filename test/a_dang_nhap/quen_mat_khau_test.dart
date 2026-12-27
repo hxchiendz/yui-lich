@@ -159,7 +159,7 @@ void main() {
     await t.pumpWidget(YuiApp(store: MemoryStore(), authChanges: events.stream));
     await t.pumpAndSettle();
 
-    events.addError(const AuthException('Email link is invalid or has expired', statusCode: 'otp_expired'));
+    events.addError(const AuthException('Error in URL with unspecified error_description', statusCode: 'otp_expired'));
     await t.pumpAndSettle();
     expect(find.text('Liên kết đã dùng hoặc hết hạn, hãy bấm Gửi lại thư.'), findsOneWidget);
 

@@ -364,3 +364,24 @@ Lỗi thật tìm thấy và đã sửa nhờ chạy thử: hai nút "+" trùng 
 - **Đã thử với Gemini thật:** 7/7 câu đúng (gọi thẳng máy chủ, chưa thử lại từ app trên máy ảo).
 - **Đã thử trên database thật:** cột `series_id`, xóa "từ tuần này về sau" và xóa cả chuỗi chạy đúng, có RLS (dòng thử đã hoàn tác).
 - **Chưa thử:** gõ từ app tới khi lưu lịch, thông báo hiện đúng giờ, quên mật khẩu bằng email thật.
+
+## YEU_CAU_5 mục 0 và mục I (27/12/2026)
+
+| Lệnh | Kết quả |
+|---|---|
+| `flutter analyze` | `No issues found!` |
+| `flutter test` | `All tests passed!` — 210 test |
+| `flutter build apk --debug --dart-define=DEMO=true`, `adb install -r` | chạy trên `yui_pixel`; chụp lại `50_lich_tuan.png`, `52_truc_thoi_gian_bay_gio.png` |
+| `flutter build apk --debug` (bản Supabase), `adb install -r` | `Success`, không `pm clear`; vẫn đăng nhập sẵn |
+| `adb shell am start -a android.intent.action.VIEW -d 'vn.hutech.yuilich://reset-password?error=access_denied&error_code=otp_expired'` | Mở đúng app (cả khi app đang tắt và đang mở), log có `handle deeplink uri`, hiện "Liên kết đã dùng hoặc hết hạn, hãy bấm Gửi lại thư." |
+
+- Lần thử deep link đầu trên máy ảo báo câu chung "Đăng nhập chưa thành công" vì liên kết không có `error_description`; đã sửa `describeError` đọc thêm mã `otp_expired`.
+- Ảnh 52 chụp khi tạm chỉnh giờ máy ảo về 13:30 để thấy vạch lúc đang diễn ra; đã bật lại giờ tự động.
+- "Nút + che lịch cuối": khi chưa cuộn, nút vẫn nằm trên góc thẻ (nút nổi); cuộn hết thì lịch cuối nằm hẳn phía trên nút (ảnh 52).
+
+**Chưa thử:**
+- Đặt lại mật khẩu thật theo dạng `?code=` (bấm liên kết rồi dán địa chỉ localhost) và `#refresh_token=`: mới có test với auth giả. Cần Chiến gõ mật khẩu.
+- Deep link thật từ thư: cần Chiến thêm `vn.hutech.yuilich://reset-password` vào Redirect URLs trên Supabase. Màn "Đặt mật khẩu mới" mới kiểm bằng test.
+- Gửi thư thật với `redirectTo` và nút Gửi lại trên máy ảo (chỉ test).
+- Màn Quên mật khẩu chưa nhìn trên máy ảo (máy đang đăng nhập sẵn).
+
