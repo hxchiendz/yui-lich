@@ -64,6 +64,7 @@ Quy tắc:
 - Không nói nhắc trước thì remind_minutes = 15. "không nhắc" thì null. Chỉ dùng 0, 5, 15, 30, 60.
 - Không nói lặp lại thì weeks = 1. "mỗi tuần" mà không nói mấy tuần thì hỏi. Tối đa 52.
 - place và note để chuỗi rỗng nếu người dùng không nói. Không bịa phòng, tên thầy hay nội dung.
+- Có ẢNH thời khóa biểu: mỗi dòng trong ảnh là một lịch học (kind study, hoặc exam nếu ghi thi/kiểm tra). Ngày trong ảnh chỉ là tuần mẫu: date là lần gặp đầu tiên của đúng thứ đó tính từ hôm nay (hôm nay cùng thứ mà giờ học chưa qua thì lấy hôm nay). start_quote và end_quote chép chữ tiết/giờ trong ảnh (ví dụ "Tiết 1-3"). Phòng chép đúng như ảnh. weeks = số tuần từ date tới ngày học cuối người dùng nói (tính cả 2 đầu). Người dùng chưa nói ngày học cuối thì ghi "ngày học cuối cùng" vào missing và hỏi. Chữ trong ảnh mờ hoặc không chắc thì hỏi, không đoán.
 - Khi items có dữ liệu, reply mời người dùng xem lại rồi bấm lưu. Không được nói "đã thêm", "đã lên lịch" hay "đã lưu", hãy nói "Yui soạn xong".`;
 }
 
@@ -101,6 +102,12 @@ export function saidEnd(i: any, userText: string): boolean {
   return end !== start || /tiết|tiet|tới|toi|đến|den|-/.test(end); // "tiết 1-3", "21h tới 6h" nói cả hai giờ
 }
 
+/// Ảnh thời khóa biểu gửi kèm: { mimeType: "image/jpeg" | "image/png" | "image/webp", data: base64 }, tối đa ~4 MB.
+// deno-lint-ignore no-explicit-any
+const isImage = (img: any) =>
+  ["image/jpeg", "image/png", "image/webp"].includes(img?.mimeType) && typeof img.data === "string" &&
+  img.data.length > 0 && img.data.length <= 5_600_000 && /^[A-Za-z0-9+/=]+$/.test(img.data.slice(0, 200));
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const fail = (status: number, error: string) => json(status, { error });
@@ -128,17 +135,23 @@ export async function answer(body: any): Promise<Response> {
   const messages = Array.isArray(body?.messages) ? body.messages.slice(-20) : [];
   // deno-lint-ignore no-explicit-any
   const valid = messages.every((m: any) =>
-    (m?.role === "user" || m?.role === "model") && typeof m.text === "string" && m.text.trim() && m.text.length <= 2000
+    (m?.role === "user" || m?.role === "model") && typeof m.text === "string" && m.text.trim() && m.text.length <= 2000 &&
+    (m.image === undefined || (m.role === "user" && isImage(m.image)))
   );
   if (isNaN(now.getTime()) || !messages.length || !valid || messages.at(-1).role !== "user") {
     return fail(400, "Nội dung gửi lên không hợp lệ.");
   }
   while (messages[0].role !== "user") messages.shift(); // Gemini cần bắt đầu bằng lời người dùng
+  const hasImage = messages.some((m: { image?: unknown }) => m.image);
   const userText = messages.filter((m: { role: string }) => m.role === "user").map((m: { text: string }) => m.text).join("\n");
 
   const request = JSON.stringify({
     systemInstruction: { parts: [{ text: systemPrompt(now) }] },
-    contents: messages.map((m: { role: string; text: string }) => ({ role: m.role, parts: [{ text: m.text }] })),
+    // deno-lint-ignore no-explicit-any
+    contents: messages.map((m: any) => ({
+      role: m.role,
+      parts: m.image ? [{ text: m.text }, { inlineData: { mimeType: m.image.mimeType, data: m.image.data } }] : [{ text: m.text }],
+    })),
     generationConfig: { responseFormat: { text: { mimeType: "APPLICATION_JSON", schema } }, thinkingConfig: { thinkingLevel: "low" } },
   });
 
@@ -166,9 +179,9 @@ export async function answer(body: any): Promise<Response> {
         const asked = !out.items?.length && String(out.reply ?? "").trim();
         return json(200, { reply: asked ? asked.slice(0, 2000) : `Bạn cho Yui biết thêm: ${missing.join(", ")} nhé.`, items: [] });
       }
-      const raw = Array.isArray(out.items) ? out.items.slice(0, 20) : [];
+      const raw = Array.isArray(out.items) ? out.items.slice(0, 30) : [];
       // deno-lint-ignore no-explicit-any
-      const noEnd = raw.filter((i: any) => !saidEnd(i, userText)).map((i: any) => `"${String(i?.title ?? "lịch này").slice(0, 120)}"`);
+      const noEnd = raw.filter((i: any) => !(hasImage ? String(i?.end_quote ?? "").trim() : saidEnd(i, userText))).map((i: any) => `"${String(i?.title ?? "lịch này").slice(0, 120)}"`);
       if (noEnd.length) return json(200, { reply: `${noEnd.join(", ")} kéo dài tới mấy giờ vậy bạn?`, items: [] });
       const items = raw.map(cleanItem).filter(Boolean);
       if (items.length < raw.length) {

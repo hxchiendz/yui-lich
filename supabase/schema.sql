@@ -98,3 +98,68 @@ revoke execute on function public.handle_new_user() from public, anon, authentic
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 insert into public.profiles (id) select id from auth.users on conflict do nothing;
+
+-- Đợt 6 (ĐÃ áp dụng 27/12/2026): bài tập / deadline, điểm danh, thống kê tuần.
+create table public.tasks (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null check (char_length(btrim(title)) between 1 and 200),
+  subject text not null default '' check (char_length(subject) <= 120),
+  note text not null default '' check (char_length(note) <= 1000),
+  due_at timestamptz not null,
+  remind_minutes int check (remind_minutes in (0, 5, 15, 30, 60, 1440)),
+  done_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index tasks_user_due on public.tasks (user_id, due_at);
+alter table public.tasks enable row level security;
+create policy own_rows on public.tasks for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select, insert, update, delete on public.tasks to authenticated;
+
+create table public.attendance (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  schedule_id uuid not null unique references public.schedules(id) on delete cascade,
+  status text not null check (status in ('present', 'absent', 'late')),
+  note text not null default '' check (char_length(note) <= 300),
+  marked_at timestamptz not null default now()
+);
+create index attendance_user on public.attendance (user_id);
+alter table public.attendance enable row level security;
+create policy own_rows on public.attendance for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id
+    and exists (select 1 from public.schedules s where s.id = schedule_id and s.user_id = (select auth.uid())));
+grant select, insert, update, delete on public.attendance to authenticated;
+
+create function public.weekly_stats(week_start date)
+returns table (kind text, sessions int, minutes int)
+language sql stable security invoker set search_path = '' as $$
+  select s.kind, count(*)::int,
+         coalesce(sum(extract(epoch from (s.ends_at - s.starts_at)) / 60), 0)::int
+  from public.schedules s
+  where s.starts_at >= (week_start::timestamp at time zone 'Asia/Ho_Chi_Minh')
+    and s.starts_at <  ((week_start + 7)::timestamp at time zone 'Asia/Ho_Chi_Minh')
+  group by s.kind
+  order by s.kind;
+$$;
+
+create function public.attendance_summary()
+returns table (title text, total int, present int, late int, absent int, unmarked int, absent_rate numeric)
+language sql stable security invoker set search_path = '' as $$
+  select s.title,
+         count(*)::int,
+         count(*) filter (where a.status = 'present')::int,
+         count(*) filter (where a.status = 'late')::int,
+         count(*) filter (where a.status = 'absent')::int,
+         count(*) filter (where a.id is null)::int,
+         round(100.0 * count(*) filter (where a.status = 'absent') / count(*), 1)
+  from public.schedules s
+  left join public.attendance a on a.schedule_id = s.id
+  where s.kind = 'study' and s.starts_at < now()
+  group by s.title
+  order by s.title;
+$$;
+revoke execute on function public.weekly_stats(date), public.attendance_summary() from public, anon;
+grant execute on function public.weekly_stats(date), public.attendance_summary() to authenticated;
