@@ -11,6 +11,7 @@ import '../models/schedule_item.dart';
 import '../../c_nho_yui/assistant.dart';
 import '../../d_bai_tap/models/task_item.dart';
 import '../../e_diem_danh/models/attendance.dart';
+import '../../f_thong_ke/screens/stats_screen.dart';
 import '../../d_bai_tap/screens/task_form.dart';
 import '../yui_says.dart';
 import '../../c_nho_yui/screens/assistant_screen.dart';
@@ -242,7 +243,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: const Text('Yui Lịch'),
-        actions: [IconButton(tooltip: 'Tìm kiếm', onPressed: openSearch, icon: const Icon(Icons.search))],
+        actions: [
+          IconButton(tooltip: 'Thống kê', onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => StatsScreen(store: widget.store))), icon: const Icon(Icons.bar_chart)),
+          IconButton(tooltip: 'Tìm kiếm', onPressed: openSearch, icon: const Icon(Icons.search)),
+        ],
       ),
       floatingActionButton: FloatingActionButton(heroTag: 'addFab', tooltip: 'Thêm', onPressed: openAddSheet, child: const Icon(Icons.add)),
       body: ListView(

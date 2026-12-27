@@ -2,6 +2,12 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — Đợt 6 mục 5: Thống kê tuần
+
+- `lib/chuc_nang/f_thong_ke/` (thêm): `models/week_stats.dart`, `data/stats_data.dart` + `stats_memory.dart` (`weekly_stats()`), `screens/stats_screen.dart` (cột ngang vẽ bằng `FractionallySizedBox`, không thêm thư viện).
+- `calendar_screen.dart` (nút "Thống kê" trên đầu), `settings_screen.dart` (dòng "Thống kê tuần"), `lib/du_lieu/` (nối).
+- `test/chuc_nang/f_thong_ke/thong_ke_test.dart` (thêm); 2 test cũ sửa theo dòng mới trong Cài đặt.
+
 ## 27/12/2026 — Đợt 6 mục 4: Điểm danh
 
 - `lib/chuc_nang/e_diem_danh/` (thêm): `models/attendance.dart` (kèm `summarizeAttendance` giống hàm SQL), `data/attendance_data.dart` + `attendance_memory.dart` (bảng `attendance`, `attendance_summary()`), `screens/attendance_buttons.dart`, `screens/attendance_screen.dart`.

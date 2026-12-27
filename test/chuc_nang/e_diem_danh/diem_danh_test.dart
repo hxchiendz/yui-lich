@@ -78,6 +78,8 @@ void main() {
     await tester.tap(find.text('Cài đặt').last);
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Chuyên cần'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('Chuyên cần')); // hẳn vào màn hình, không nằm sát mép
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Chuyên cần'));
     await tester.pumpAndSettle();
     expect(find.text('Vắng 1/5 (20%)'), findsOneWidget);

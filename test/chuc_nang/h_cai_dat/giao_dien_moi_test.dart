@@ -31,7 +31,7 @@ void main() {
       await t.scrollUntilVisible(find.text(s), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text(s), findsOneWidget);
     }
-    expect(find.widgetWithIcon(ListTile, Icons.chevron_right), findsNWidgets(3)); // Chuyên cần, Sao lưu, Khôi phục
+    expect(find.widgetWithIcon(ListTile, Icons.chevron_right), findsNWidgets(4)); // Thống kê, Chuyên cần, Sao lưu, Khôi phục
     expect(find.byIcon(Icons.upload_file), findsOneWidget);
     expect(find.byIcon(Icons.download), findsOneWidget);
   });
