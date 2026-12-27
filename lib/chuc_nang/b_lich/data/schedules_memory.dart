@@ -15,6 +15,11 @@ mixin SchedulesMemory on MemoryBase {
       WorkShift(id: newId(), title: 'Ca tối cửa hàng', place: 'Quận 1', startsAt: at(1, 21, 0), endsAt: at(2, 6, 0), remindMinutes: 60),
       ExamEvent(id: newId(), title: 'Cơ sở dữ liệu', place: 'Phòng B1-205', startsAt: at(3, 9, 20), endsAt: at(3, 11, 35), remindMinutes: 60),
     ]);
+    // 5 buổi học đã qua (để điểm danh và thống kê chuyên cần).
+    final past = newUuid();
+    for (var week = 1; week <= 5; week++) {
+      _schedules.add(StudyEvent(id: newId(), title: 'Cơ sở dữ liệu', place: 'Phòng B1-205', startsAt: at(-7 * week, 9, 20), endsAt: at(-7 * week, 11, 35), seriesId: past));
+    }
     // Một chuỗi lặp 4 tuần (cách nhau 7 ngày, tuần đầu là hôm qua) để thử xóa chuỗi.
     final sid = newUuid();
     for (var week = 0; week < 4; week++) {

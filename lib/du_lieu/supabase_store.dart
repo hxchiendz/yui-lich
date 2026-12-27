@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../chuc_nang/a_tai_khoan/data/profile_data.dart';
 import '../chuc_nang/b_lich/data/schedules_data.dart';
 import '../chuc_nang/d_bai_tap/data/tasks_data.dart';
+import '../chuc_nang/e_diem_danh/data/attendance_data.dart';
 import '../chuc_nang/g_cong_viec/data/cases_data.dart';
 import '../chuc_nang/h_cai_dat/data/settings_data.dart';
 import 'app_store.dart';
@@ -36,7 +37,7 @@ String describeError(Object e) {
 }
 
 /// Lệnh đọc/ghi của từng bảng nằm trong thư mục data/ của chức năng; ở đây chỉ gom lại.
-class SupabaseStore with SchedulesData, TasksData, CasesData, SettingsData, ProfileData implements AppStore {
+class SupabaseStore with SchedulesData, TasksData, AttendanceData, CasesData, SettingsData, ProfileData implements AppStore {
   SupabaseStore(this.db);
   @override
   final SupabaseClient db;

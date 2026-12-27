@@ -2,6 +2,13 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — Đợt 6 mục 4: Điểm danh
+
+- `lib/chuc_nang/e_diem_danh/` (thêm): `models/attendance.dart` (kèm `summarizeAttendance` giống hàm SQL), `data/attendance_data.dart` + `attendance_memory.dart` (bảng `attendance`, `attendance_summary()`), `screens/attendance_buttons.dart`, `screens/attendance_screen.dart`.
+- `b_lich`: form lịch học đã bắt đầu có 3 nút điểm danh; trục thời gian hiện ✓ / Trễ / Vắng; mở lịch học xong thì tải lại; luật Yui môn vắng ≥ 15%; thêm 5 buổi học mẫu đã qua.
+- `lib/du_lieu/`, `home_screen.dart`, `settings_screen.dart` (sửa): nối phần mới, thêm nhóm "Học tập".
+- `test/chuc_nang/e_diem_danh/diem_danh_test.dart` (thêm); `h_cai_dat/giao_dien_moi_test.dart` (sửa số nhóm/dòng).
+
 ## 27/12/2026 — Đợt 6 mục 3: Bài tập / deadline
 
 - `lib/chuc_nang/d_bai_tap/` (thêm): `models/task_item.dart`, `data/tasks_data.dart` + `tasks_memory.dart` (bảng `tasks`), `screens/tasks_screen.dart`, `screens/task_form.dart`.

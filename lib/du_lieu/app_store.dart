@@ -3,6 +3,7 @@
 import '../chuc_nang/a_tai_khoan/models/profile.dart';
 import '../chuc_nang/b_lich/models/schedule_item.dart';
 import '../chuc_nang/d_bai_tap/models/task_item.dart';
+import '../chuc_nang/e_diem_danh/models/attendance.dart';
 import '../chuc_nang/g_cong_viec/models/work_case.dart';
 import '../chuc_nang/h_cai_dat/models/user_settings.dart';
 
@@ -24,6 +25,11 @@ abstract class AppStore {
   Future<void> updateTask(TaskItem task);
   Future<void> deleteTask(String id);
   Future<void> setTaskDone(String id, bool done);
+
+  /// id buổi học → trạng thái. [markAttendance] với null là bỏ điểm danh.
+  Future<Map<String, AttendanceStatus>> loadAttendance();
+  Future<void> markAttendance(String scheduleId, AttendanceStatus? status);
+  Future<List<SubjectAttendance>> attendanceSummary();
 
   Future<List<WorkCase>> loadCases();
   Future<WorkCase> createCase(String driver, String source, String body);

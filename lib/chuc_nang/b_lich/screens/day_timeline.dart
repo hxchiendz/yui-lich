@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../d_bai_tap/models/task_item.dart';
+import '../../e_diem_danh/models/attendance.dart';
 import '../models/holiday.dart';
 import '../models/schedule_item.dart';
 import '../../../chung/theme.dart';
@@ -16,7 +17,9 @@ const freeGapMinutes = 30;
 double cardMinHeight(ScheduleItem i) => (56 + i.endsAt.difference(i.startsAt).inMinutes * .4).clamp(72.0, 160.0);
 
 class DayTimeline extends StatelessWidget {
-  const DayTimeline({super.key, required this.day, required this.items, required this.now, required this.onOpen, this.holiday, this.due = const [], this.onOpenTask});
+  const DayTimeline({super.key, required this.day, required this.items, required this.now, required this.onOpen, this.holiday, this.due = const [], this.onOpenTask, this.marks = const {}});
+
+  final Map<String, AttendanceStatus> marks;
 
   final List<TaskItem> due; // bài chưa xong có hạn trong [day]
   final ValueChanged<TaskItem>? onOpenTask;
@@ -64,7 +67,8 @@ class DayTimeline extends StatelessWidget {
     final past = !item.endsAt.isAfter(now);
     final inProgress = !item.startsAt.isAfter(now) && item.endsAt.isAfter(now);
     final fraction = inProgress ? now.difference(item.startsAt).inSeconds / item.endsAt.difference(item.startsAt).inSeconds : null;
-    final label = overnight ? '${kindLabel(item.kind)} · → ${fmtTime(item.endsAt)} hôm sau' : kindLabel(item.kind);
+    final mark = item.kind == ScheduleKind.study ? marks[item.id] : null;
+    final label = [kindLabel(item.kind), if (overnight) '→ ${fmtTime(item.endsAt)} hôm sau', ?mark?.badge].join(' · ');
     final row = IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(

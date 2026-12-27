@@ -1,6 +1,7 @@
 // Câu Yui nói trong bong bóng thoại: hàm thuần (không đụng giao diện) để test được, lấy câu đầu tiên đúng.
 // Kiến thức: Lesson 2 (List, hàm, if), Lesson 3 (null safety).
 import '../d_bai_tap/models/task_item.dart';
+import '../e_diem_danh/models/attendance.dart';
 import 'models/holiday.dart';
 import 'models/schedule_item.dart';
 import '../../chung/ui.dart' show fmtTime, sameDay, weekdayName;
@@ -9,7 +10,7 @@ import '../../chung/ui.dart' show fmtTime, sameDay, weekdayName;
 int calendarDaysBetween(DateTime from, DateTime to) =>
     DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
-String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {List<Holiday> holidays = const [], List<TaskItem> tasks = const []}) {
+String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {List<Holiday> holidays = const [], List<TaskItem> tasks = const [], List<SubjectAttendance> attendance = const []}) {
   final sorted = [...items]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
 
   // 1. Đang diễn ra.
@@ -61,6 +62,11 @@ String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {Li
   final due = [for (final t in pendingTasks(tasks)) if (t.dueAt.isAfter(now)) t];
   if (due.isNotEmpty && calendarDaysBetween(now, due.first.dueAt) <= 3) {
     return 'Còn ${due.length} bài chưa nộp, gần nhất là ${due.first.title} hạn ${weekdayName(due.first.dueAt).toLowerCase()} nè!';
+  }
+
+  // 6c. Môn vắng nhiều.
+  for (final s in attendance) {
+    if (s.absentRate >= warnRate) return 'Môn ${s.title} vắng ${s.absentRate.toString().replaceAll('.0', '').replaceAll('.', ',')}% rồi, coi chừng cấm thi nha!';
   }
 
   // 7. Hôm nay còn lịch.

@@ -6,6 +6,7 @@ import '../../../du_lieu/app_store.dart';
 import '../../../du_lieu/supabase_store.dart';
 import '../models/schedule_item.dart';
 import '../../c_nho_yui/assistant.dart';
+import '../../e_diem_danh/screens/attendance_buttons.dart';
 import '../../../chung/theme.dart';
 import '../../../chung/ui.dart';
 
@@ -216,6 +217,9 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
             final width = (box.maxWidth - Space.sm * (perRow - 1)) / perRow;
             return Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [for (final k in ScheduleKind.values) kindCard(k, width)]);
           }),
+          // Chỉ lịch học đã lưu và đã bắt đầu mới điểm danh được.
+          if (editing && widget.item!.kind == ScheduleKind.study && !widget.item!.startsAt.isAfter(DateTime.now()))
+            section('Điểm danh', [AttendanceButtons(store: widget.store, scheduleId: widget.item!.id)]),
           section('Thông tin', [
             TextField(
               key: const Key('title'),

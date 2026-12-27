@@ -7,6 +7,7 @@ import '../../../du_lieu/app_store.dart';
 import '../../../du_lieu/supabase_store.dart';
 import '../../a_tai_khoan/models/profile.dart';
 import '../../b_lich/models/schedule_item.dart';
+import '../../e_diem_danh/screens/attendance_screen.dart';
 import '../backup.dart';
 import '../../../chung/theme.dart';
 import '../../../chung/ui.dart';
@@ -282,6 +283,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.sm), child: Text('Ảnh nền', style: Theme.of(context).textTheme.titleMedium)),
             Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md), child: Wrap(spacing: Space.md, runSpacing: Space.md, children: [for (final k in backgrounds.keys) backgroundTile(k)])),
+          ]),
+          group('Học tập', [
+            row(Icons.how_to_reg, 'Chuyên cần', 'Số buổi vắng theo môn', () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AttendanceScreen(store: widget.store)))),
           ]),
           group('Dữ liệu', [
             row(Icons.upload_file, 'Sao lưu lịch', 'Tạo chuỗi JSON để sao chép', backup),

@@ -10,6 +10,7 @@ import '../models/holiday.dart';
 import '../models/schedule_item.dart';
 import '../../c_nho_yui/assistant.dart';
 import '../../d_bai_tap/models/task_item.dart';
+import '../../e_diem_danh/models/attendance.dart';
 import '../../d_bai_tap/screens/task_form.dart';
 import '../yui_says.dart';
 import '../../c_nho_yui/screens/assistant_screen.dart';
@@ -23,7 +24,10 @@ import '../../../chung/ui.dart';
 import '../../../chung/yui_lottie.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key, required this.store, required this.assistant, required this.items, required this.onChanged, this.loading = false, this.holidays = const [], this.greetingName = '', this.tasks = const [], this.subjects = const []});
+  const CalendarScreen({super.key, required this.store, required this.assistant, required this.items, required this.onChanged, this.loading = false, this.holidays = const [], this.greetingName = '', this.tasks = const [], this.subjects = const [], this.marks = const {}, this.attendance = const []});
+
+  final Map<String, AttendanceStatus> marks; // id buổi học → điểm danh
+  final List<SubjectAttendance> attendance; // để Yui nhắc môn vắng nhiều
 
   final List<TaskItem> tasks;
   final List<String> subjects; // tên môn để gợi ý khi thêm bài tập
@@ -104,7 +108,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
       context,
       MaterialPageRoute(builder: (_) => ScheduleFormScreen(store: widget.store, existing: widget.items, item: item, initialDay: selected)),
     );
-    if (saved == true) widget.onChanged();
+    // Điểm danh lưu ngay trong form, nên mở lịch học rồi bấm Back cũng phải tải lại.
+    if (saved == true || item?.kind == ScheduleKind.study) widget.onChanged();
   }
 
   Future<void> openTask([TaskItem? task]) async {
@@ -256,7 +261,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             onExpanded: (v) => setState(() => expanded = v),
             onStep: step,
           ),
-          NowCard(items: widget.items, now: now, showInfo: isToday, says: yuiSays(widget.items, selected, now, holidays: widget.holidays, tasks: widget.tasks), look: look, blinking: blinking, onOpen: openForm),
+          NowCard(items: widget.items, now: now, showInfo: isToday, says: yuiSays(widget.items, selected, now, holidays: widget.holidays, tasks: widget.tasks, attendance: widget.attendance), look: look, blinking: blinking, onOpen: openForm),
           const SizedBox(height: Space.lg),
           Text('${weekdayName(selected)}, ${fmtDate(selected)}', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: Space.sm),
@@ -269,7 +274,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 duration: slide,
                 transitionBuilder: slideTransition,
                 layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
-                child: DayTimeline(key: ValueKey(dayOnly(selected)), day: selected, items: dayItems, now: now, holiday: holidayOn(widget.holidays, selected), onOpen: openForm, due: [for (final t in pendingTasks(widget.tasks)) if (sameDay(t.dueAt, selected)) t], onOpenTask: openTask),
+                child: DayTimeline(key: ValueKey(dayOnly(selected)), day: selected, items: dayItems, now: now, holiday: holidayOn(widget.holidays, selected), onOpen: openForm, due: [for (final t in pendingTasks(widget.tasks)) if (sameDay(t.dueAt, selected)) t], onOpenTask: openTask, marks: widget.marks),
               ),
             ),
           ),

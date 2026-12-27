@@ -25,13 +25,13 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('Cài đặt chia 4 nhóm có tiêu đề nhỏ; dòng chạm được có mũi tên phải', (t) async {
+  testWidgets('Cài đặt chia nhóm có tiêu đề nhỏ; dòng chạm được có mũi tên phải', (t) async {
     await pumpSettings(t, onSignOut: () async {});
-    for (final s in ['Hồ sơ', 'Giao diện', 'Dữ liệu', 'Tài khoản']) {
+    for (final s in ['Hồ sơ', 'Giao diện', 'Học tập', 'Dữ liệu', 'Tài khoản']) {
       await t.scrollUntilVisible(find.text(s), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text(s), findsOneWidget);
     }
-    expect(find.widgetWithIcon(ListTile, Icons.chevron_right), findsNWidgets(2)); // Sao lưu, Khôi phục
+    expect(find.widgetWithIcon(ListTile, Icons.chevron_right), findsNWidgets(3)); // Chuyên cần, Sao lưu, Khôi phục
     expect(find.byIcon(Icons.upload_file), findsOneWidget);
     expect(find.byIcon(Icons.download), findsOneWidget);
   });

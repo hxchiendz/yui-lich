@@ -13,6 +13,7 @@ import '../chuc_nang/g_cong_viec/models/work_case.dart';
 import '../chuc_nang/c_nho_yui/assistant.dart';
 import '../chuc_nang/d_bai_tap/models/task_item.dart';
 import '../chuc_nang/d_bai_tap/screens/tasks_screen.dart';
+import '../chuc_nang/e_diem_danh/models/attendance.dart';
 import '../chuc_nang/b_lich/holidays.dart';
 import '../chuc_nang/b_lich/reminders.dart';
 import '../chuc_nang/b_lich/screens/calendar_screen.dart';
@@ -42,6 +43,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<ScheduleItem> schedules = [];
   List<WorkCase> cases = [];
   List<TaskItem> tasks = [];
+  Map<String, AttendanceStatus> marks = {};
+  List<SubjectAttendance> attendance = [];
   List<Holiday> holidays = []; // tải 1 lần khi mở màn, giữ trong bộ nhớ
   Profile profile = const Profile();
 
@@ -64,6 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
       final s = await widget.store.loadSchedules();
       final c = await widget.store.loadCases();
       final t = await widget.store.loadTasks();
+      final marked = await widget.store.loadAttendance();
+      final summary = await widget.store.attendanceSummary();
       // Chỉ tải cài đặt lần đầu, để lần tải lại không ghi đè thay đổi người dùng vừa chọn.
       final settings = loaded ? null : await widget.store.loadSettings();
       if (!loaded) profile = await widget.store.loadProfile().catchError((_) => const Profile()); // lỗi hồ sơ không chặn app
@@ -72,6 +77,8 @@ class _HomeScreenState extends State<HomeScreen> {
         schedules = s;
         cases = c;
         tasks = t;
+        marks = marked;
+        attendance = summary;
         loaded = true;
       });
       if (settings != null) widget.onSettings(settings);
@@ -101,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Tên các môn đã có lịch học, để gợi ý ở form bài tập.
     final subjects = {for (final s in schedules) if (s.kind == ScheduleKind.study) s.title}.toList()..sort();
     return IndexedStack(index: tab, children: [
-      CalendarScreen(store: widget.store, assistant: widget.assistant, greetingName: profile.firstName, items: schedules, onChanged: load, loading: loading, holidays: holidays, tasks: tasks, subjects: subjects),
+      CalendarScreen(store: widget.store, assistant: widget.assistant, greetingName: profile.firstName, items: schedules, onChanged: load, loading: loading, holidays: holidays, tasks: tasks, subjects: subjects, marks: marks, attendance: attendance),
       TasksScreen(store: widget.store, tasks: tasks, subjects: subjects, onChanged: load, loading: loading),
       WorkScreen(store: widget.store, cases: cases, onChanged: load, loading: loading),
       SettingsScreen(
