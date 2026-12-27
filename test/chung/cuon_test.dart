@@ -1,7 +1,7 @@
 // Test cuộn: app tắt hiệu ứng giãn (stretch/glow) khi cuộn quá đầu/cuối ở mọi tab.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yui_lich/data/memory_store.dart';
+import 'package:yui_lich/du_lieu/memory_store.dart';
 
 import '../test_helpers.dart';
 

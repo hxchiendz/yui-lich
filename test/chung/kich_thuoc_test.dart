@@ -1,8 +1,8 @@
 // Test đợt 5 mục H: nút chạm được cao ≥ 48, không tràn ở 360 px với chữ x1.3 / x2, cả sáng và tối.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yui_lich/data/app_store.dart';
-import 'package:yui_lich/data/memory_store.dart';
+import 'package:yui_lich/du_lieu/app_store.dart';
+import 'package:yui_lich/du_lieu/memory_store.dart';
 
 import '../test_helpers.dart';
 

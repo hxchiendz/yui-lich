@@ -1,9 +1,9 @@
 // Test bộ thiết kế chung: 4 loại lịch có màu và icon riêng, tương phản ≥ 4.5:1 ở cả sáng và tối, màu theo loại không đổi theo màu chủ đạo.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yui_lich/models/schedule_item.dart';
-import 'package:yui_lich/screens/chung/theme.dart';
-import 'package:yui_lich/screens/chung/ui.dart';
+import 'package:yui_lich/chuc_nang/b_lich/models/schedule_item.dart';
+import 'package:yui_lich/chung/theme.dart';
+import 'package:yui_lich/chung/ui.dart';
 
 double contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();

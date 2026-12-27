@@ -3,7 +3,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yui_lich/screens/chung/yui_lottie.dart';
+import 'package:yui_lich/chung/yui_lottie.dart';
 
 import '../test_helpers.dart';
 

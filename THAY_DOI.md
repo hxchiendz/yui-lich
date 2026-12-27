@@ -2,6 +2,80 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — Đợt 6 mục 2: mỗi chức năng một thư mục (không đổi logic)
+
+Chỉ chuyển file và sửa import. Phần database tách khỏi `SupabaseStore` / `MemoryStore` thành `mixin` trong thư mục chức năng; tên hàm `AppStore` giữ nguyên.
+
+File mới:
+- `lib/chuc_nang/b_lich/data/schedules_data.dart`, `schedules_memory.dart`: bảng `schedules`.
+- `lib/chuc_nang/g_cong_viec/data/cases_data.dart`, `cases_memory.dart`: bảng `cases`, `case_messages`.
+- `lib/chuc_nang/h_cai_dat/data/settings_data.dart`, `settings_memory.dart`, `models/user_settings.dart`: bảng `user_settings` (`UserSettings` chuyển từ `app_store.dart`).
+- `lib/chuc_nang/a_tai_khoan/data/profile_data.dart`, `profile_memory.dart`: bảng `profiles`.
+- `lib/du_lieu/memory_base.dart`, `fetch_all.dart`: phần dùng chung.
+
+File chuyển (cũ → mới):
+- `lib/screens/chung/ui.dart` → `lib/chung/ui.dart`
+- `lib/screens/chung/theme.dart` → `lib/chung/theme.dart`
+- `lib/screens/chung/yui_lottie.dart` → `lib/chung/yui_lottie.dart`
+- `lib/screens/a_dang_nhap/yui_face.dart` → `lib/chung/yui_face.dart`
+- `lib/screens/b_lich/home_screen.dart` → `lib/chung/home_screen.dart`
+- `lib/data/app_store.dart` → `lib/du_lieu/app_store.dart`
+- `lib/data/memory_store.dart` → `lib/du_lieu/memory_store.dart`
+- `lib/data/supabase_store.dart` → `lib/du_lieu/supabase_store.dart`
+- `lib/models/profile.dart` → `lib/chuc_nang/a_tai_khoan/models/profile.dart`
+- `lib/services/recovery_link.dart` → `lib/chuc_nang/a_tai_khoan/recovery_link.dart`
+- `lib/models/schedule_item.dart` → `lib/chuc_nang/b_lich/models/schedule_item.dart`
+- `lib/models/holiday.dart` → `lib/chuc_nang/b_lich/models/holiday.dart`
+- `lib/models/holiday.g.dart` → `lib/chuc_nang/b_lich/models/holiday.g.dart`
+- `lib/services/holidays.dart` → `lib/chuc_nang/b_lich/holidays.dart`
+- `lib/services/reminders.dart` → `lib/chuc_nang/b_lich/reminders.dart`
+- `lib/services/yui_says.dart` → `lib/chuc_nang/b_lich/yui_says.dart`
+- `lib/services/assistant.dart` → `lib/chuc_nang/c_nho_yui/assistant.dart`
+- `lib/services/quick_pick.dart` → `lib/chuc_nang/c_nho_yui/quick_pick.dart`
+- `lib/models/work_case.dart` → `lib/chuc_nang/g_cong_viec/models/work_case.dart`
+- `lib/services/eta.dart` → `lib/chuc_nang/g_cong_viec/eta.dart`
+- `lib/services/backup.dart` → `lib/chuc_nang/h_cai_dat/backup.dart`
+- `lib/screens/a_dang_nhap/login_screen.dart` → `lib/chuc_nang/a_tai_khoan/screens/login_screen.dart`
+- `lib/screens/a_dang_nhap/signup_screen.dart` → `lib/chuc_nang/a_tai_khoan/screens/signup_screen.dart`
+- `lib/screens/a_dang_nhap/reset_password_screen.dart` → `lib/chuc_nang/a_tai_khoan/screens/reset_password_screen.dart`
+- `lib/screens/a_dang_nhap/auth_background.dart` → `lib/chuc_nang/a_tai_khoan/screens/auth_background.dart`
+- `lib/screens/a_dang_nhap/password_field.dart` → `lib/chuc_nang/a_tai_khoan/screens/password_field.dart`
+- `lib/screens/b_lich/calendar_screen.dart` → `lib/chuc_nang/b_lich/screens/calendar_screen.dart`
+- `lib/screens/b_lich/month_strip.dart` → `lib/chuc_nang/b_lich/screens/month_strip.dart`
+- `lib/screens/b_lich/now_card.dart` → `lib/chuc_nang/b_lich/screens/now_card.dart`
+- `lib/screens/b_lich/day_timeline.dart` → `lib/chuc_nang/b_lich/screens/day_timeline.dart`
+- `lib/screens/b_lich/schedule_form.dart` → `lib/chuc_nang/b_lich/screens/schedule_form.dart`
+- `lib/screens/b_lich/search_screen.dart` → `lib/chuc_nang/b_lich/screens/search_screen.dart`
+- `lib/screens/c_nho_yui/assistant_screen.dart` → `lib/chuc_nang/c_nho_yui/screens/assistant_screen.dart`
+- `lib/screens/c_nho_yui/quick_pick_bar.dart` → `lib/chuc_nang/c_nho_yui/screens/quick_pick_bar.dart`
+- `lib/screens/d_cong_viec/work_screen.dart` → `lib/chuc_nang/g_cong_viec/screens/work_screen.dart`
+- `lib/screens/d_cong_viec/case_detail_screen.dart` → `lib/chuc_nang/g_cong_viec/screens/case_detail_screen.dart`
+- `lib/screens/e_cai_dat/settings_screen.dart` → `lib/chuc_nang/h_cai_dat/screens/settings_screen.dart`
+- `test/a_dang_nhap/dang_ky_ho_so_test.dart` → `test/chuc_nang/a_tai_khoan/dang_ky_ho_so_test.dart`
+- `test/a_dang_nhap/dong_va_muot_test.dart` → `test/chuc_nang/a_tai_khoan/dong_va_muot_test.dart`
+- `test/a_dang_nhap/login_test.dart` → `test/chuc_nang/a_tai_khoan/login_test.dart`
+- `test/a_dang_nhap/quen_mat_khau_test.dart` → `test/chuc_nang/a_tai_khoan/quen_mat_khau_test.dart`
+- `test/b_lich/day_timeline_test.dart` → `test/chuc_nang/b_lich/day_timeline_test.dart`
+- `test/b_lich/form_moi_test.dart` → `test/chuc_nang/b_lich/form_moi_test.dart`
+- `test/b_lich/lich_form_test.dart` → `test/chuc_nang/b_lich/lich_form_test.dart`
+- `test/b_lich/man_lich_moi_test.dart` → `test/chuc_nang/b_lich/man_lich_moi_test.dart`
+- `test/b_lich/man_lich_test.dart` → `test/chuc_nang/b_lich/man_lich_test.dart`
+- `test/b_lich/month_strip_test.dart` → `test/chuc_nang/b_lich/month_strip_test.dart`
+- `test/b_lich/now_card_test.dart` → `test/chuc_nang/b_lich/now_card_test.dart`
+- `test/b_lich/tim_kiem_test.dart` → `test/chuc_nang/b_lich/tim_kiem_test.dart`
+- `test/b_lich/xoa_chuoi_test.dart` → `test/chuc_nang/b_lich/xoa_chuoi_test.dart`
+- `test/c_nho_yui/giao_dien_moi_test.dart` → `test/chuc_nang/c_nho_yui/giao_dien_moi_test.dart`
+- `test/c_nho_yui/quick_pick_test.dart` → `test/chuc_nang/c_nho_yui/quick_pick_test.dart`
+- `test/c_nho_yui/tro_ly_test.dart` → `test/chuc_nang/c_nho_yui/tro_ly_test.dart`
+- `test/d_cong_viec/cong_viec_test.dart` → `test/chuc_nang/g_cong_viec/cong_viec_test.dart`
+- `test/e_cai_dat/cai_dat_test.dart` → `test/chuc_nang/h_cai_dat/cai_dat_test.dart`
+- `test/e_cai_dat/giao_dien_moi_test.dart` → `test/chuc_nang/h_cai_dat/giao_dien_moi_test.dart`
+- `test/logic/chuoi_lap_test.dart` → `test/chuc_nang/b_lich/chuoi_lap_test.dart`
+- `test/logic/logic_test.dart` → `test/chuc_nang/b_lich/logic_test.dart`
+- `test/logic/ngay_le_sao_luu_test.dart` → `test/chuc_nang/b_lich/ngay_le_sao_luu_test.dart`
+- `test/logic/quick_pick_test.dart` → `test/chuc_nang/c_nho_yui/quick_pick_logic_test.dart`
+- `test/logic/yui_says_test.dart` → `test/chuc_nang/b_lich/yui_says_test.dart`
+
 ## 27/12/2026 — YEU_CAU_5 mục I: sửa nhỏ sau khi xem ảnh
 
 - `lib/screens/b_lich/calendar_screen.dart` (sửa): đệm dưới 96 → 120 để lịch cuối cuộn lên hẳn trên nút "+".

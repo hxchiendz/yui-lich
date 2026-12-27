@@ -4,12 +4,12 @@ import 'dart:ui' show AccessibilityFeatures;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yui_lich/data/memory_store.dart';
+import 'package:yui_lich/du_lieu/memory_store.dart';
 import 'package:yui_lich/main.dart';
-import 'package:yui_lich/screens/b_lich/day_timeline.dart';
-import 'package:yui_lich/models/schedule_item.dart';
-import 'package:yui_lich/screens/chung/ui.dart';
-import 'package:yui_lich/services/assistant.dart';
+import 'package:yui_lich/chuc_nang/b_lich/screens/day_timeline.dart';
+import 'package:yui_lich/chuc_nang/b_lich/models/schedule_item.dart';
+import 'package:yui_lich/chung/ui.dart';
+import 'package:yui_lich/chuc_nang/c_nho_yui/assistant.dart';
 
 /// Plugin thông báo không có trên máy test: trả về null cho mọi lời gọi.
 void mockNotifications() {

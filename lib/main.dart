@@ -6,15 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config.dart';
-import 'data/app_store.dart';
-import 'data/memory_store.dart';
-import 'data/supabase_store.dart';
-import 'screens/a_dang_nhap/reset_password_screen.dart';
-import 'screens/b_lich/home_screen.dart';
-import 'screens/chung/theme.dart';
-import 'screens/a_dang_nhap/login_screen.dart';
-import 'services/assistant.dart';
-import 'services/reminders.dart';
+import 'du_lieu/app_store.dart';
+import 'du_lieu/memory_store.dart';
+import 'du_lieu/supabase_store.dart';
+import 'chuc_nang/a_tai_khoan/screens/reset_password_screen.dart';
+import 'chung/home_screen.dart';
+import 'chung/theme.dart';
+import 'chuc_nang/a_tai_khoan/screens/login_screen.dart';
+import 'chuc_nang/c_nho_yui/assistant.dart';
+import 'chuc_nang/b_lich/reminders.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
