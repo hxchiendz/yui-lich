@@ -2,6 +2,13 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — Đợt 6 mục 6: Nhập thời khóa biểu từ ảnh
+
+- `pubspec.yaml`: thêm `image_picker` (Lesson 8) để chọn ảnh từ thư viện hoặc chụp; không cần thêm quyền Android.
+- `c_nho_yui/assistant.dart` (sửa): `ChatImage`, `ChatMessage.image`, `toJson` gửi `image`; `DemoAssistant` trả 6 thẻ theo ảnh mẫu.
+- `c_nho_yui/screens/assistant_screen.dart` (sửa): nút 📷, ảnh nhỏ trong bong bóng, điền sẵn câu nhờ, báo ảnh quá lớn, câu ghi chú riêng tư nói cả ảnh.
+- `test/chuc_nang/c_nho_yui/anh_tkb_test.dart` (thêm); `tro_ly_test.dart` (sửa câu ghi chú).
+
 ## 27/12/2026 — Đợt 6 mục 5: Thống kê tuần
 
 - `lib/chuc_nang/f_thong_ke/` (thêm): `models/week_stats.dart`, `data/stats_data.dart` + `stats_memory.dart` (`weekly_stats()`), `screens/stats_screen.dart` (cột ngang vẽ bằng `FractionallySizedBox`, không thêm thư viện).

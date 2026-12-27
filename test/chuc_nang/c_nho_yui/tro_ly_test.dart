@@ -97,7 +97,7 @@ void main() {
     Future<void> openAssistant(WidgetTester tester) async {
       await openAddSheet(tester, 'Nhờ Yui');
       await tester.pumpAndSettle();
-      expect(find.text('Nội dung bạn gõ được gửi tới Google Gemini để xử lý. Đừng ghi thông tin riêng tư.'), findsOneWidget);
+      expect(find.text('Chữ và ảnh bạn gửi được chuyển tới Google Gemini. Đừng gửi gì riêng tư.'), findsOneWidget);
     }
 
     Future<void> say(WidgetTester tester, String text) async {

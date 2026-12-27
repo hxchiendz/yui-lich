@@ -1,5 +1,8 @@
 // Trợ lý AI tạo lịch: abstract Assistant (bản thật gọi Edge Function ai-schedule, bản mẫu cho DEMO/test) và đổi JSON của AI thành lịch.
 // Kiến thức: Lesson 3 (abstract class, kế thừa, async/await, Future, null safety), Lesson 2 (List, Map, hàm).
+import 'dart:convert' show base64Encode;
+import 'dart:typed_data' show Uint8List;
+
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException, SupabaseClient;
 
 import '../b_lich/models/schedule_item.dart';
@@ -7,11 +10,32 @@ import '../../chung/ui.dart' show fmtDayMonth, fmtTime;
 
 /// Một tin trong cuộc trò chuyện. role gửi lên máy chủ chỉ là "user" hoặc "model".
 class ChatMessage {
-  const ChatMessage(this.fromUser, this.text);
+  const ChatMessage(this.fromUser, this.text, {this.image});
   final bool fromUser;
   final String text;
+  final ChatImage? image; // ảnh thời khóa biểu, chỉ có ở tin của người dùng
 
-  Map<String, String> toJson() => {'role': fromUser ? 'user' : 'model', 'text': text.length > 2000 ? text.substring(0, 2000) : text};
+  Map<String, dynamic> toJson() => {
+        'role': fromUser ? 'user' : 'model',
+        'text': text.length > 2000 ? text.substring(0, 2000) : text,
+        if (image != null) 'image': {'mimeType': image!.mimeType, 'data': base64Encode(image!.bytes)},
+      };
+}
+
+/// Ảnh gửi kèm cho Yui.
+class ChatImage {
+  const ChatImage(this.bytes);
+  final Uint8List bytes;
+
+  /// Máy chủ nhận dưới 5,6 triệu ký tự base64, tức khoảng 4,2 MB ảnh.
+  static const maxBytes = 4200000;
+
+  /// Đoán loại ảnh theo vài byte đầu (Android không phải lúc nào cũng cho biết).
+  String get mimeType {
+    if (bytes.length > 2 && bytes[0] == 0x89 && bytes[1] == 0x50) return 'image/png';
+    if (bytes.length > 11 && String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP') return 'image/webp';
+    return 'image/jpeg';
+  }
 }
 
 /// Một lịch do AI đề xuất (chưa lưu) cùng số tuần lặp.
@@ -100,7 +124,8 @@ class SupabaseAssistant implements Assistant {
 
   @override
   Future<AssistantReply> ask(List<ChatMessage> messages, DateTime now) async {
-    final recent = messages.length > 20 ? messages.sublist(messages.length - 20) : messages; // tối đa 20 tin gần nhất
+    // shortcut: chỉ gửi 20 tin gần nhất, nên sau khoảng 10 lượt hỏi đáp ảnh cũ không được gửi lại; chọn lại ảnh là được.
+    final recent = messages.length > 20 ? messages.sublist(messages.length - 20) : messages;
     try {
       final res = await client.functions.invoke('ai-schedule', body: {'now': _nowText(now), 'messages': [for (final m in recent) m.toJson()]});
       final data = res.data;
@@ -123,6 +148,7 @@ class DemoAssistant implements Assistant {
   @override
   Future<AssistantReply> ask(List<ChatMessage> messages, DateTime now) async {
     await Future<void>.delayed(delay);
+    if (messages.any((m) => m.image != null)) return _sampleTimetable(now);
     if (messages.where((m) => m.fromUser).length < 2 && !messages.last.text.contains(' tới ')) { // câu của chọn nhanh đã đủ ý
       return const AssistantReply('Yui cần hỏi thêm chút nhé: bạn học môn gì, vào thứ mấy, tiết nào, ở phòng nào và muốn lặp mấy tuần?', []);
     }
@@ -135,6 +161,27 @@ class DemoAssistant implements Assistant {
       Proposal(WorkShift(title: 'Ca làm tối', place: 'Quận 1', startsAt: at(21, 0), endsAt: DateTime(friday.year, friday.month, friday.day + 1, 6, 0), remindMinutes: 30), 1),
     ]);
   }
+}
+
+/// DEMO: các thẻ giống thời khóa biểu trong ảnh mẫu (tham_khao/Lich_tuan_mau.png), lặp 10 tuần từ lần gặp kế tiếp.
+AssistantReply _sampleTimetable(DateTime now) {
+  Proposal study(int weekday, String periods, String title, String room) {
+    final time = periodTimes[periods]!;
+    DateTime at(int days, int minutes) => DateTime(now.year, now.month, now.day + days, minutes ~/ 60, minutes % 60);
+    var days = (weekday - now.weekday + 7) % 7;
+    if (at(days, time[0]).isBefore(now)) days += 7;
+    return Proposal(StudyEvent(title: title, place: room, startsAt: at(days, time[0]), endsAt: at(days, time[1]), remindMinutes: 15, seriesId: newUuid()), 10);
+  }
+
+  const mobile = 'Lập trình trên thiết bị di động', network = 'Lập trình mạng máy tính';
+  return AssistantReply('Yui đọc được 6 buổi trong ảnh. Bạn xem lại rồi bấm lưu nhé!', [
+    study(DateTime.monday, '1-3', mobile, 'B-06.03'),
+    study(DateTime.tuesday, '7-11', 'Thực hành bảo mật thông tin nâng cao', 'B-06.01'),
+    study(DateTime.thursday, '4-6', network, 'B-06.03'),
+    study(DateTime.thursday, '7-11', 'Thực hành lập trình mạng máy tính', 'B-06.04'),
+    study(DateTime.saturday, '1-3', mobile, 'B-06.02'),
+    study(DateTime.saturday, '4-6', network, 'B-06.02'),
+  ]);
 }
 
 String _describe(ScheduleItem i) => '${i.title} (${fmtTime(i.startsAt)}–${fmtTime(i.endsAt)} ${fmtDayMonth(i.startsAt)})';

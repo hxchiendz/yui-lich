@@ -1,5 +1,6 @@
 // Màn "Nhờ Yui": chat với trợ lý AI, xem các thẻ lịch Yui đề xuất, sửa/bỏ, rồi bấm lưu. AI không bao giờ tự lưu.
 // Kiến thức: Lesson 8 (Lottie), Lesson 5 (StatefulWidget, setState, vòng đời, Navigator.push/pop), Lesson 3 (async/await, Future), Lesson 4 (Column, Row, Card, Wrap).
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../du_lieu/app_store.dart';
@@ -20,8 +21,18 @@ const _suggestions = [
   'Ca làm tối mai từ 21h tới 6h sáng hôm sau',
 ];
 
+/// Chọn ảnh bằng plugin; thu nhỏ còn cạnh dài tối đa 1600 để gửi cho nhẹ.
+Future<ChatImage?> pickWithPlugin(ImageSource source) async {
+  final file = await ImagePicker().pickImage(source: source, imageQuality: 70, maxWidth: 1600, maxHeight: 1600);
+  return file == null ? null : ChatImage(await file.readAsBytes());
+}
+
+const _timetablePrompt = 'Nhập thời khóa biểu trong ảnh, ngày học cuối là ';
+
 class AssistantScreen extends StatefulWidget {
-  const AssistantScreen({super.key, required this.store, required this.assistant, required this.existing});
+  const AssistantScreen({super.key, required this.store, required this.assistant, required this.existing, this.pickImage = pickWithPlugin});
+
+  final Future<ChatImage?> Function(ImageSource source) pickImage; // test truyền bản giả
 
   final AppStore store;
   final Assistant assistant;
@@ -44,6 +55,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   QuickPick pick = const QuickPick(); // các nút chọn nhanh đã bấm
   PickStep? askedStep; // Yui hỏi lại thì hiện nút của bước này
   bool typingName = false; // đã bấm "Tên khác": chữ gõ vào ô nhập là tên
+  ChatImage? attached; // ảnh đã chọn, chưa gửi
 
   @override
   void initState() {
@@ -69,7 +81,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Future<void> send([String? preset]) async {
     if (thinking) return;
     if (preset != null) input.text = preset;
-    final text = input.text.trim();
+    var text = input.text.trim();
+    if (text.isEmpty && attached != null) text = 'Nhập thời khóa biểu trong ảnh';
     if (text.isEmpty) return;
     if (typingName) {
       setState(() {
@@ -85,10 +98,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
     });
     scrollToEnd();
     try {
-      final reply = await widget.assistant.ask([...history, ChatMessage(true, text)], DateTime.now());
+      final message = ChatMessage(true, text, image: attached);
+      final reply = await widget.assistant.ask([...history, message], DateTime.now());
       if (!mounted) return;
       setState(() {
-        history..add(ChatMessage(true, text))..add(ChatMessage(false, reply.reply));
+        history..add(message)..add(ChatMessage(false, reply.reply));
+        attached = null;
         proposals = [...reply.proposals];
         // Yui soạn xong thì làm lại từ đầu; Yui hỏi lại thì giữ các nút đã chọn và hiện nút bước còn thiếu.
         askedStep = proposals.isEmpty && !pick.isEmpty ? stepForQuestion(reply.reply, pick) : null;
@@ -103,6 +118,42 @@ class _AssistantScreenState extends State<AssistantScreen> {
     if (mounted) setState(() => thinking = false);
     scrollToEnd();
   }
+
+  /// Hỏi lấy ảnh ở đâu, rồi điền sẵn câu nhờ để người dùng ghi thêm ngày học cuối.
+  Future<void> addImage() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(leading: const Icon(Icons.photo_library), title: const Text('Chọn ảnh từ thư viện'), onTap: () => Navigator.pop(sheet, ImageSource.gallery)),
+            ListTile(leading: const Icon(Icons.photo_camera), title: const Text('Chụp ảnh'), onTap: () => Navigator.pop(sheet, ImageSource.camera)),
+          ]),
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+    try {
+      final image = await widget.pickImage(source);
+      if (image == null || !mounted) return;
+      if (image.bytes.length > ChatImage.maxBytes) return setState(() => error = 'Ảnh quá lớn. Bạn chụp màn hình thời khóa biểu rồi chọn lại nhé.');
+      setState(() {
+        attached = image;
+        error = '';
+        if (input.text.trim().isEmpty) input.text = _timetablePrompt;
+      });
+      focus.requestFocus();
+      scrollToEnd();
+    } catch (_) {
+      if (mounted) setState(() => error = 'Không mở được ảnh. Bạn thử chọn ảnh khác nhé.');
+    }
+  }
+
+  Widget thumbnail(ChatImage image) => ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.button),
+        child: Image.memory(image.bytes, height: 140, cacheHeight: 420, fit: BoxFit.contain, semanticLabel: 'Ảnh thời khóa biểu', errorBuilder: (_, _, _) => const Icon(Icons.broken_image, size: 48)),
+      );
 
   Future<void> edit(int index) async {
     final p = proposals[index];
@@ -154,7 +205,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   /// Bong bóng chat: bạn nói ở bên phải, nền màu chủ đạo; Yui nói ở bên trái, nền xám nhạt kèm Yui nhỏ. Góc gần người nói vuông lại.
-  Widget bubble(String text, {required bool mine}) {
+  Widget bubble(String text, {required bool mine, ChatImage? image}) {
     final scheme = Theme.of(context).colorScheme;
     const r = Radius.circular(Radii.card), tip = Radius.circular(4);
     final body = Container(
@@ -164,7 +215,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
         color: mine ? scheme.primary : scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.only(topLeft: r, topRight: r, bottomLeft: mine ? r : tip, bottomRight: mine ? tip : r),
       ),
-      child: Text(text, style: TextStyle(fontSize: Sizes.body, color: mine ? scheme.onPrimary : scheme.onSurface)),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (image != null) ...[thumbnail(image), const SizedBox(height: Space.sm)],
+        Text(text, style: TextStyle(fontSize: Sizes.body, color: mine ? scheme.onPrimary : scheme.onSurface)),
+      ]),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.xs),
@@ -257,7 +311,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [Expanded(child: Text(s)), const Icon(Icons.north_east, size: 16)])),
                     ),
                   ),
-              for (final m in history) bubble(m.text, mine: m.fromUser),
+              for (final m in history) bubble(m.text, mine: m.fromUser, image: m.image),
+              if (attached != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    IconButton(tooltip: 'Bỏ ảnh', onPressed: thinking ? null : () => setState(() => attached = null), icon: const Icon(Icons.close)),
+                    Flexible(child: thumbnail(attached!)),
+                  ]),
+                ),
               if (error.isNotEmpty)
                 Card(color: scheme.errorContainer, child: Padding(padding: const EdgeInsets.all(12), child: Text(error, key: const Key('assistantError'), style: TextStyle(color: scheme.onErrorContainer)))),
               for (var i = 0; i < proposals.length; i++) proposalCard(i),
@@ -274,7 +336,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: box.maxHeight * .6),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (proposals.isEmpty) // có thẻ lịch rồi thì nhường chỗ cho thẻ và nút Lưu
+            if (proposals.isEmpty && attached == null) // có thẻ lịch hoặc đang gửi ảnh thì nhường chỗ
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -304,25 +366,26 @@ class _AssistantScreenState extends State<AssistantScreen> {
             SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
+                padding: const EdgeInsets.fromLTRB(4, 4, 8, 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    IconButton(key: const Key('addImage'), tooltip: 'Thêm ảnh thời khóa biểu', onPressed: thinking ? null : addImage, icon: const Icon(Icons.photo_camera_outlined)),
                     Expanded(
                       child: TextField(
                         key: const Key('assistantInput'),
                         controller: input,
                         focusNode: focus,
                         minLines: 1,
-                        maxLines: 4,
+                        maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 4, // chữ lớn thì ô thấp lại
                         maxLength: 2000,
                         onChanged: (_) => setState(() {}),
-                        decoration: const InputDecoration(hintText: 'Hoặc gõ tự do…', border: OutlineInputBorder(), counterText: ''),
+                        decoration: const InputDecoration(hintText: 'Hoặc gõ tự do…', hintMaxLines: 1, border: OutlineInputBorder(), counterText: ''),
                       ),
                     ),
                     IconButton.filled(key: const Key('send'), tooltip: 'Gửi', onPressed: thinking ? null : () => send(), icon: const Icon(Icons.send)),
                   ]),
                   const SizedBox(height: 4),
-                  Text('Nội dung bạn gõ được gửi tới Google Gemini để xử lý. Đừng ghi thông tin riêng tư.', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                  Text('Chữ và ảnh bạn gửi được chuyển tới Google Gemini. Đừng gửi gì riêng tư.', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
                 ]),
               ),
             ),
