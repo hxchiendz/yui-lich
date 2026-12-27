@@ -2,6 +2,12 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — Đợt 6 mục 7: Tài liệu
+
+- `SO_DO_DO_AN.md`: cây thư mục mới, bảng từng chức năng, ER thêm `tasks` và `attendance`, `security invoker`, 4 câu hỏi.
+- `CLAUDE.md`: phần cấu trúc và danh sách thư viện. `README.md`: cấu trúc và tính năng đợt 6.
+- `docs/superpowers/plans/2026-12-27-dot-6.md`: kế hoạch làm đợt này.
+
 ## 27/12/2026 — Đợt 6 mục 6: Nhập thời khóa biểu từ ảnh
 
 - `pubspec.yaml`: thêm `image_picker` (Lesson 8) để chọn ảnh từ thư viện hoặc chụp; không cần thêm quyền Android.

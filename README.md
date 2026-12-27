@@ -15,7 +15,7 @@ Gồm 2 phần: **Lịch** (lịch học, lịch thi, ca làm, cá nhân, có nh
    `flutter run --dart-define=DEMO=true`
 5. **Bản thật** (đăng nhập Supabase): `flutter run`. Nút "Nhờ Yui" ở bản này gọi Edge Function `ai-schedule`, cần khóa Gemini đã cài trong Secrets của Supabase (không nằm trong app). Ở bản DEMO, "Nhờ Yui" dùng trợ lý mẫu có sẵn: câu đầu Yui hỏi lại, câu sau ra lịch.
 6. Kiểm tra: `flutter analyze` và `flutter test`.
-7. Sau khi sửa model `Holiday` (`lib/models/holiday.dart`): `dart run build_runner build --delete-conflicting-outputs` để sinh lại `holiday.g.dart`. File `.g.dart` đã nằm sẵn trong thư mục nên chạy app không cần bước này.
+7. Sau khi sửa model `Holiday` (`lib/chuc_nang/b_lich/models/holiday.dart`): `dart run build_runner build --delete-conflicting-outputs` để sinh lại `holiday.g.dart`. File `.g.dart` đã nằm sẵn trong thư mục nên chạy app không cần bước này.
 
 Muốn bấm F5 trong VS Code với bản DEMO: tạo `.vscode/launch.json` có `"args": ["--dart-define=DEMO=true"]`.
 
@@ -45,18 +45,18 @@ Giao diện làm lại theo các mẫu sau, chỉ lấy ý tưởng bố cục, 
 | TapCal | Tô nổi ngày lễ, Chủ nhật | `month_strip.dart` |
 | Student planner | Màn chính trả lời "đang là gì, tiếp theo là gì" | `now_card.dart` |
 
-Bộ thiết kế chung (khoảng cách bội của 4/8, bo góc 16/12/20, màu và icon cố định theo loại lịch) nằm trong `lib/screens/chung/theme.dart`. Ảnh chụp: `anh_chup/50_…` đến `57b_…`.
+Bộ thiết kế chung (khoảng cách bội của 4/8, bo góc 16/12/20, màu và icon cố định theo loại lịch) nằm trong `lib/chung/theme.dart`. Ảnh chụp: `anh_chup/50_…` đến `57b_…`.
 
 ## Cấu trúc thư mục `lib/`
 
-```
-lib/main.dart, config.dart
-lib/models/     schedule_item, work_case, profile, holiday (+ holiday.g.dart)
-lib/data/       app_store, memory_store, supabase_store
-lib/services/   reminders, eta, yui_says, assistant, holidays, backup, quick_pick
-lib/screens/    a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/
-test/           a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/ logic/ test_helpers.dart
-```
+Mỗi chức năng một thư mục trong `lib/chuc_nang/` (a tài khoản, b lịch, c nhờ Yui, d bài tập, e điểm danh, f thống kê, g công việc, h cài đặt); `lib/chung/` dùng chung, `lib/du_lieu/` là kho dữ liệu. Xem cây đầy đủ ở `SO_DO_DO_AN.md` mục 6.
+
+## Tính năng đợt 6
+
+- **Bài tập** (tab thứ 2): hạn nộp, nhắc trước tới 1 ngày, chấm tím trên lịch.
+- **Điểm danh**: mở một lịch học đã bắt đầu rồi chọn Có mặt / Trễ / Vắng. Màn **Chuyên cần** cho biết tỉ lệ vắng từng môn.
+- **Thống kê tuần**: giờ học, thi, làm, cá nhân; bài tập xong; chuyên cần.
+- **Nhập thời khóa biểu từ ảnh**: Nhờ Yui → nút máy ảnh → chọn ảnh → ghi ngày học cuối → gửi → xem thẻ rồi lưu.
 
 ## Liên kết
 
@@ -112,7 +112,7 @@ Khóa `publishable` chỉ là khóa công khai. Row Level Security trong databas
 Cột `user_id` có `default auth.uid()`, database tự điền, client không thể giả mạo. Riêng `upsert` của `user_settings` phải gửi `user_id` để database biết dòng nào bị trùng khóa chính; RLS vẫn đảm bảo chỉ ghi được dòng của mình.
 
 **Đọc ETA ra sao?**
-`lib/services/eta.dart` dùng regex tìm "ETA 18:30", "ETA 6:30 PM", "ETA in 25 minutes". App chỉ **đề xuất**, người dùng duyệt mới đặt nhắc. Giờ đã qua trong ngày hiểu là hôm sau. Nếu tin ghi múi giờ khác (PT, CT, ET, UTC) thì app không tự đoán mà để người dùng chọn giờ.
+`lib/chuc_nang/g_cong_viec/eta.dart` dùng regex tìm "ETA 18:30", "ETA 6:30 PM", "ETA in 25 minutes". App chỉ **đề xuất**, người dùng duyệt mới đặt nhắc. Giờ đã qua trong ngày hiểu là hôm sau. Nếu tin ghi múi giờ khác (PT, CT, ET, UTC) thì app không tự đoán mà để người dùng chọn giờ.
 
 **`MemoryStore` và `SupabaseStore` khác nhau gì?**
 Cùng cài đặt `AppStore`, nên giao diện không cần biết dữ liệu ở đâu. `MemoryStore` dùng cho DEMO và test (không cần mạng), `SupabaseStore` dùng khi đăng nhập thật.
@@ -127,7 +127,7 @@ Màn đăng nhập bọc trong `Listener` bắt vị trí chuột/ngón tay (`on
 Không, đây là phần thêm ngoài lesson (đã ghi ở đầu file `yui_face.dart`). Lý do: ảnh `yui.png` chỉ có đôi mắt mở, nên app vẽ da che mắt cũ rồi vẽ mắt mới (mở/nhìn/nhắm). Nếu thầy hỏi: `CustomPaint` cho vẽ trực tiếp bằng `Canvas` (`drawOval`, `drawArc`); chỉ dùng cho đôi mắt, còn lại vẫn là `Stack`/`Image`/`Column` như lesson.
 
 **Quên mật khẩu đi qua mấy bước?**
-(1) Nhập email → `resetPasswordForEmail` gửi thư (nút "Gửi lại thư" khóa 60 giây; Supabase miễn phí chỉ gửi khoảng 2 thư mỗi giờ). (2) Dán vào app; hàm thuần `parseRecovery` (`lib/services/recovery_link.dart`) nhận ra dạng nào:
+(1) Nhập email → `resetPasswordForEmail` gửi thư (nút "Gửi lại thư" khóa 60 giây; Supabase miễn phí chỉ gửi khoảng 2 thư mỗi giờ). (2) Dán vào app; hàm thuần `parseRecovery` (`lib/chuc_nang/a_tai_khoan/recovery_link.dart`) nhận ra dạng nào:
 
 | Người dùng dán | App gọi |
 |---|---|
@@ -160,7 +160,7 @@ Mỗi tuần là một dòng riêng trong bảng `schedules`. Từ 2 tuần tr�
 Hàm `foldText` đổi chữ thường và thay mọi chữ có dấu thành chữ không dấu (bảng `à á ạ … → a`, `đ → d`) cho cả chữ cần tìm lẫn nội dung lịch, rồi kiểm tra nội dung có chứa mọi từ đã gõ không.
 
 **Yui nói câu gì do đâu?**
-Hàm thuần `yuiSays(items, selectedDay, now)` ở `lib/services/yui_says.dart` kiểm tra 8 trường hợp theo thứ tự (đang diễn ra, sắp bắt đầu trong 60 phút, mai là ngày lễ, đang xem một ngày lễ, đang xem ngày khác, có thi trong 14 ngày, hôm nay còn lịch, rảnh) và trả về câu đầu tiên đúng. Số ngày tính theo ngày trên lịch chứ không theo 24 giờ. Viết thành hàm thuần nên test được, không cần mở giao diện.
+Hàm thuần `yuiSays(items, selectedDay, now)` ở `lib/chuc_nang/b_lich/yui_says.dart` kiểm tra 8 trường hợp theo thứ tự (đang diễn ra, sắp bắt đầu trong 60 phút, mai là ngày lễ, đang xem một ngày lễ, đang xem ngày khác, có thi trong 14 ngày, hôm nay còn lịch, rảnh) và trả về câu đầu tiên đúng. Số ngày tính theo ngày trên lịch chứ không theo 24 giờ. Viết thành hàm thuần nên test được, không cần mở giao diện.
 
 **Vì sao chớp mắt dùng `Timer` hẹn một lần rồi hẹn lại, không dùng `Timer.periodic`?**
 Để mỗi lần chớp cách nhau ngẫu nhiên 3–6 giây. Mọi `Timer` đều bị `cancel()` trong `dispose()`, nếu không thì sau khi thoát màn hình nó vẫn chạy và gọi `setState` trên màn đã hủy.
@@ -191,7 +191,7 @@ Mặc định Android cho sao lưu dữ liệu app lên đám mây của Google,
 Flutter 3.50 tách Material ra gói `material_ui` và đánh dấu `flutter/material.dart` là deprecated. Các widget (Scaffold, Row, Text…) dùng y như trong lesson.
 
 **Chọn nhanh ở màn Nhờ Yui hoạt động thế nào? Sao không gọi AI ngay khi bấm?**
-Thanh chọn nhanh hỏi 7 bước theo thứ tự (việc gì + tên, ngày, giờ bắt đầu, kéo dài, ở đâu, nhắc trước, lặp lại); chọn tiết thì bỏ bước kéo dài vì tiết đã có giờ kết thúc. Mọi tính toán (bước kế tiếp, T2…CN, giờ kết thúc hôm sau, câu tóm tắt, câu gửi Yui) nằm trong các hàm thuần ở `lib/services/quick_pick.dart`, nên test được mà không cần mở giao diện. Bấm chọn chỉ cập nhật một biến `pick` bằng `setState`; chỉ khi bấm **Gửi cho Yui** mới ghép thành câu đầy đủ ("từ 06:45 tới 09:00") rồi gọi `Assistant.ask`, như khi gõ tay. Yui hỏi lại thì thanh hiện nút của bước còn thiếu, người dùng bấm rồi gửi tiếp.
+Thanh chọn nhanh hỏi 7 bước theo thứ tự (việc gì + tên, ngày, giờ bắt đầu, kéo dài, ở đâu, nhắc trước, lặp lại); chọn tiết thì bỏ bước kéo dài vì tiết đã có giờ kết thúc. Mọi tính toán (bước kế tiếp, T2…CN, giờ kết thúc hôm sau, câu tóm tắt, câu gửi Yui) nằm trong các hàm thuần ở `lib/chuc_nang/c_nho_yui/quick_pick.dart`, nên test được mà không cần mở giao diện. Bấm chọn chỉ cập nhật một biến `pick` bằng `setState`; chỉ khi bấm **Gửi cho Yui** mới ghép thành câu đầy đủ ("từ 06:45 tới 09:00") rồi gọi `Assistant.ask`, như khi gõ tay. Yui hỏi lại thì thanh hiện nút của bước còn thiếu, người dùng bấm rồi gửi tiếp.
 
 **Vì sao ô nhập vẫn luôn thấy dù chữ lớn hoặc bàn phím mở?**
 Phần dưới màn Nhờ Yui bọc trong `ConstrainedBox` tối đa 60% chiều cao: ô nhập cố định ở đáy, còn thanh chọn nhanh nằm trong `SingleChildScrollView` nên tự cuộn khi hết chỗ. Nhờ vậy không tràn ở bề rộng 360 và chữ x2 (có test).

@@ -3,7 +3,7 @@
 Sinh viên: Hà Xuân Chiến, MSSV 2380612351. Môn Lập trình trên thiết bị di động.
 Các sơ đồ viết bằng Mermaid, GitHub tự vẽ khi mở file này. Muốn xem trong VS Code, cài extension **Markdown Preview Mermaid Support**.
 
-Mục lục: [1. Kiến trúc](#1-kiến-trúc-tổng-quan) · [2. Luồng màn hình](#2-luồng-màn-hình) · [3. Luồng Nhờ Yui](#3-luồng-nhờ-yui) · [4. Database](#4-database) · [5. Lớp model](#5-lớp-model) · [6. Cây thư mục](#6-cây-thư-mục-theo-thứ-tự-nên-đọc) · [7. Tính năng → Lesson → file](#7-tính-năng--lesson--file)
+Mục lục: [1. Kiến trúc](#1-kiến-trúc-tổng-quan) · [2. Luồng màn hình](#2-luồng-màn-hình) · [3. Luồng Nhờ Yui](#3-luồng-nhờ-yui) · [4. Database](#4-database) · [5. Lớp model](#5-lớp-model) · [6. Cây thư mục](#6-cây-thư-mục-mỗi-chức-năng-một-thư-mục) · [7. Tính năng → Lesson → file](#7-tính-năng--lesson--file)
 
 ## 1. Kiến trúc tổng quan
 
@@ -47,15 +47,21 @@ flowchart TD
   Login -- "thành công" --> Home
   Check -- "rồi" --> Home
 
-  subgraph Home["Màn chính, 3 tab"]
+  subgraph Home["Màn chính, 4 tab"]
     direction LR
     TabLich["Tab Lịch"]
+    TabBai["Tab Bài tập"]
     TabViec["Tab Công việc"]
     TabCaiDat["Tab Cài đặt"]
   end
 
   TabLich --> Form["Form lịch<br/>thêm, sửa, xóa"]
   TabLich --> Search["Tìm kiếm"]
+  TabLich --> Stats["Thống kê tuần"]
+  TabBai --> TaskForm["Form bài tập"]
+  TabCaiDat --> Stats
+  TabCaiDat --> Attend["Chuyên cần"]
+  Stats --> Attend
   TabLich --> Yui["Nhờ Yui<br/>chọn nhanh hoặc gõ"]
   Yui -- "Sửa thẻ đề xuất" --> Form
   TabViec --> Case["Chi tiết vụ<br/>tin nhắn, ETA, report"]
@@ -63,7 +69,7 @@ flowchart TD
   TabCaiDat -- "Đăng xuất" --> Login
 ```
 
-Màn `main.dart` chọn màn đầu tiên: có phiên đăng nhập (hoặc chạy bản DEMO) thì vào màn chính, chưa có thì vào Đăng nhập. Màn chính có 3 tab, mỗi tab mở các màn con bằng `Navigator.push` và quay về bằng `pop`.
+Màn `main.dart` chọn màn đầu tiên: có phiên đăng nhập (hoặc chạy bản DEMO) thì vào màn chính, chưa có thì vào Đăng nhập. Màn chính có 4 tab, mỗi tab mở các màn con bằng `Navigator.push` và quay về bằng `pop`.
 Nhờ Yui trả về thẻ lịch đề xuất; bấm Sửa thì mở lại đúng Form lịch với dữ liệu điền sẵn. Đăng xuất hủy các nhắc rồi về màn Đăng nhập.
 
 ## 3. Luồng Nhờ Yui
@@ -174,7 +180,7 @@ erDiagram
 
 ### 4.2. Row Level Security (RLS): ai được làm gì
 
-RLS là luật nằm trong database: dù app gửi lệnh gì, Postgres vẫn tự thêm điều kiện "chỉ dòng của người đang đăng nhập". Cả 5 bảng đều bật RLS. Người chưa đăng nhập (`anon`) không có quyền gì trên các bảng này.
+RLS là luật nằm trong database: dù app gửi lệnh gì, Postgres vẫn tự thêm điều kiện "chỉ dòng của người đang đăng nhập". Cả 7 bảng đều bật RLS (2 bảng mới ở mục 4.6). Người chưa đăng nhập (`anon`) không có quyền gì trên các bảng này.
 
 | Bảng | Đọc (select) | Thêm (insert) | Sửa (update) | Xóa (delete) | Luật |
 |---|---|---|---|---|---|
@@ -194,7 +200,7 @@ Khi đăng ký, app gọi `auth.signUp(email:, password:, data: {'full_name': ..
 
 ### 4.4. Năm lệnh SQL tương đương với `supabase_flutter`
 
-Dưới đây là lệnh SQL mà Postgres thực sự chạy cho các lời gọi trong `lib/data/supabase_store.dart` (RLS tự thêm điều kiện `user_id = auth.uid()`, ở đây viết rõ ra cho dễ hiểu).
+Dưới đây là lệnh SQL mà Postgres thực sự chạy cho các lời gọi trong `các file `*_data.dart`` (RLS tự thêm điều kiện `user_id = auth.uid()`, ở đây viết rõ ra cho dễ hiểu).
 
 1. **Lấy lịch của người dùng, từng trang 1000 dòng** (`loadSchedules`):
    ```dart
@@ -255,9 +261,51 @@ Dưới đây là lệnh SQL mà Postgres thực sự chạy cho các lời gọ
 7. **Trigger là gì?** Là hàm tự chạy khi có sự kiện trên bảng. Ở đây `on_auth_user_created` chạy sau mỗi lần thêm user mới để tạo hồ sơ (xem 4.3).
 8. **Xóa tài khoản thì dữ liệu ra sao?** Mọi bảng có `user_id references auth.users(id) on delete cascade`, nên xóa user thì lịch, vụ, tin nhắn, cài đặt và hồ sơ bị xóa theo, không để lại dữ liệu mồ côi.
 9. **Chỉ mục `schedules_user_series` để làm gì?** Giúp tìm các dòng cùng `series_id` của một người mà không phải quét cả bảng. Là chỉ mục "có điều kiện" (`where series_id is not null`), nên lịch lẻ không làm nó phình ra.
-10. **Sao phải tải từng trang 1000 dòng?** Supabase chỉ trả tối đa 1000 dòng mỗi lần và không báo gì khi bị cắt. `SupabaseStore._all` dùng `range(từ, đến)` lặp tới khi trang trả về ít hơn 1000 dòng, nên không mất lịch khi người dùng có nhiều dòng.
+10. **Sao phải tải từng trang 1000 dòng?** Supabase chỉ trả tối đa 1000 dòng mỗi lần và không báo gì khi bị cắt. `fetchAll` (`lib/du_lieu/fetch_all.dart`) dùng `range(từ, đến)` lặp tới khi trang trả về ít hơn 1000 dòng, nên không mất lịch khi người dùng có nhiều dòng.
 11. **Sao dùng Edge Function cho AI?** Khóa Gemini là bí mật, để trong app thì bị giải nén ra được. Edge Function chạy trên máy chủ, cất khóa trong Secrets, kiểm tra người gọi đã đăng nhập rồi mới hỏi Gemini; app chỉ gọi hàm.
 12. **App có dùng được khi mất mạng không?** Không có chế độ offline: mọi dữ liệu nằm trên Supabase, mất mạng thì app báo lỗi tiếng Việt kèm nút Thử lại và không làm mất nội dung đang nhập. Riêng các nhắc lịch đã đặt vào hệ điều hành thì vẫn kêu vì là thông báo cục bộ.
+
+### 4.6. Bài tập, điểm danh, thống kê (đợt 6)
+
+```mermaid
+erDiagram
+  AUTH_USERS ||--o{ TASKS : "cascade"
+  AUTH_USERS ||--o{ ATTENDANCE : "cascade"
+  SCHEDULES ||--o| ATTENDANCE : "attendance.schedule_id -> schedules.id, unique, cascade"
+  TASKS {
+    uuid id PK
+    uuid user_id FK "default auth.uid()"
+    text title "1 đến 200 ký tự"
+    text subject "tối đa 120"
+    text note "tối đa 1000"
+    timestamptz due_at "hạn nộp"
+    int remind_minutes "null, 0, 5, 15, 30, 60, 1440"
+    timestamptz done_at "null là chưa xong"
+    timestamptz created_at
+  }
+  ATTENDANCE {
+    uuid id PK
+    uuid user_id FK "default auth.uid()"
+    uuid schedule_id FK "unique: mỗi buổi một dòng"
+    text status "present, absent, late"
+    text note
+    timestamptz marked_at
+  }
+```
+
+Cả hai bảng bật RLS "chỉ dòng của mình". Riêng `attendance` còn kiểm tra thêm: `schedule_id` phải là buổi học của chính người đó.
+
+- `weekly_stats(week_start date)`: các dòng `(kind, sessions, minutes)` của 7 ngày từ `week_start`, tính theo giờ Việt Nam.
+- `attendance_summary()`: mỗi môn (gom theo tên) một dòng `(title, total, present, late, absent, unmarked, absent_rate)` cho các buổi học đã qua.
+
+Cả hai hàm là **`security invoker`**: chạy bằng quyền của người gọi, nên RLS vẫn áp dụng và mỗi người chỉ tính trên dữ liệu của mình. Khác với `handle_new_user` là `security definer` (chạy bằng quyền chủ database, bỏ qua RLS); nếu hai hàm thống kê mà `definer` thì người này sẽ đếm được lịch của người khác.
+
+### 4.7. 4 câu thầy có thể hỏi thêm
+
+1. **Khóa ngoại và `on delete cascade` là gì?** `attendance.schedule_id` là khóa ngoại trỏ tới `schedules.id`: database không cho điểm danh một buổi không tồn tại. `on delete cascade` nghĩa là xóa buổi học thì dòng điểm danh của nó bị xóa theo, app không phải xóa tay.
+2. **`unique` trên `attendance.schedule_id` để làm gì?** Mỗi buổi chỉ có một trạng thái. Nhờ đó app dùng `upsert(..., onConflict: 'schedule_id')`: chưa có thì thêm, có rồi thì đổi trạng thái; bấm hai lần không sinh hai dòng.
+3. **`rpc` là gì?** `client.rpc('weekly_stats', params: {...})` gọi một hàm SQL đã viết sẵn trong database và nhận về các dòng, giống gọi một hàm từ xa.
+4. **Vì sao tính thống kê trong database thay vì trong app?** Database gom và cộng ngay trên dữ liệu, chỉ gửi về vài dòng kết quả, không phải tải cả nghìn lịch xuống để đếm; cách tính cũng nằm một chỗ. Bản DEMO không có database nên `MemoryStore` tính bằng Dart theo đúng luật đó (`statsOfWeek`, `summarizeAttendance`), và có test.
 
 ## 5. Lớp model
 
@@ -300,6 +348,9 @@ classDiagram
     +updateSchedule(ScheduleItem) Future
     +deleteSchedule(String) Future
     +deleteSeries(String) Future
+    +loadTasks() Future
+    +markAttendance() Future
+    +weeklyStats(DateTime) Future
     +loadCases() Future
     +createCase() Future
     +loadSettings() Future
@@ -319,79 +370,72 @@ classDiagram
 `ScheduleItem` là lớp trừu tượng vì không có "lịch chung chung", chỉ có học, thi, ca làm, cá nhân; 4 lớp con chỉ khai báo `kind`. Mixin `Remindable` thêm khả năng tính giờ nhắc.
 `AppStore` là lớp trừu tượng có hai cách cài: giao diện chỉ biết `AppStore` nên chạy được cả bằng `MemoryStore` (DEMO, test) lẫn `SupabaseStore` (bản thật).
 
-## 6. Cây thư mục, theo thứ tự nên đọc
+## 6. Cây thư mục: mỗi chức năng một thư mục
 
-Đọc từ trên xuống: model và dữ liệu trước (Lesson 2, 3), rồi logic (services), rồi giao diện (Lesson 4, 5, 6), cuối cùng là phần thư viện thêm (Lesson 8, 9).
+Đọc từ trên xuống: phần dùng chung và kho dữ liệu trước, rồi từng chức năng. Trong mỗi chức năng: `models/` là lớp dữ liệu, `data/` là lệnh đọc/ghi database của đúng bảng đó (kèm câu SQL tương đương), `screens/` là giao diện, file nằm ngay trong thư mục là logic thuần.
 
-| # | File | Làm gì | Lesson |
+```
+lib/
+  main.dart, config.dart
+  chung/          ui, theme, yui_lottie, yui_face, home_screen (khung 4 tab)
+  du_lieu/        app_store (abstract), memory_store, supabase_store, memory_base, fetch_all
+  chuc_nang/
+    a_tai_khoan/  recovery_link; models/profile; data/profile_data, profile_memory;
+                  screens/login, signup, reset_password, auth_background, password_field
+    b_lich/       holidays, reminders, yui_says; models/schedule_item, holiday;
+                  data/schedules_data, schedules_memory;
+                  screens/calendar, month_strip, now_card, day_timeline, schedule_form, search
+    c_nho_yui/    assistant, quick_pick; screens/assistant_screen, quick_pick_bar
+    d_bai_tap/    models/task_item; data/tasks_data, tasks_memory; screens/tasks_screen, task_form
+    e_diem_danh/  models/attendance; data/attendance_data, attendance_memory;
+                  screens/attendance_buttons, attendance_screen
+    f_thong_ke/   models/week_stats; data/stats_data, stats_memory; screens/stats_screen
+    g_cong_viec/  eta; models/work_case; data/cases_data, cases_memory; screens/work_screen, case_detail_screen
+    h_cai_dat/    backup; models/user_settings; data/settings_data, settings_memory; screens/settings_screen
+test/             chuc_nang/ (chia như lib), chung/, test_helpers.dart
+```
+
+`MemoryStore` và `SupabaseStore` không còn chứa lệnh nào: chúng chỉ ghép các `mixin` trong `data/` của từng chức năng (`class SupabaseStore with SchedulesData, TasksData, ... implements AppStore`). Muốn biết app ghi gì vào bảng nào thì mở file `*_data.dart` của chức năng đó.
+
+### 6.1. Từng chức năng dùng gì
+
+| Chức năng | Bảng / hàm database | File chính | Lesson |
 |---|---|---|---|
-| 1 | `lib/main.dart` | Khởi động, theme, chọn màn đăng nhập hay màn chính | 1, 3, 5, 6 |
-| 2 | `lib/config.dart` | URL và khóa công khai Supabase, cờ DEMO | 2 |
-| 3 | `lib/models/schedule_item.dart` | `ScheduleItem` abstract + 4 lớp con + mixin `Remindable`, giờ kết thúc, trùng giờ, lặp tuần | 2, 3 |
-| 4 | `lib/models/work_case.dart` | `WorkCase`, `CaseMessage` | 2, 3 |
-| 5 | `lib/models/profile.dart` | `Profile` (họ tên, MSSV), `fromMap`/`toMap` viết tay | 2, 3 |
-| 6 | `lib/models/holiday.dart` (+ `holiday.g.dart`) | Ngày lễ, `fromJson`/`toJson` sinh bằng `json_serializable` | 9 |
-| 7 | `lib/data/app_store.dart` | `abstract AppStore` | 3 |
-| 8 | `lib/data/memory_store.dart` | Dữ liệu mẫu trong bộ nhớ (DEMO, test) | 3 |
-| 9 | `lib/data/supabase_store.dart` | Đọc/ghi Supabase, đổi lỗi sang tiếng Việt | 3 |
-| 10 | `lib/services/eta.dart` | Đọc ETA từ tin nhắn | 2, 3 |
-| 11 | `lib/services/reminders.dart` | Thông báo nhắc lịch và ETA | 3 |
-| 12 | `lib/services/yui_says.dart` | Hàm thuần: câu Yui nói trong bong bóng | 2, 3 |
-| 13 | `lib/services/quick_pick.dart` | Hàm thuần: bước kế, ngày T2…CN, ghép câu gửi Yui | 2, 3 |
-| 14 | `lib/services/assistant.dart` | `abstract Assistant`, gọi Edge Function, đổi JSON của AI thành lịch | 3 |
-| 15 | `lib/services/holidays.dart` | Lấy ngày lễ bằng `dio`, có file dự phòng | 8, 9 |
-| 16 | `lib/services/backup.dart` | Sao lưu và khôi phục lịch bằng JSON | 9 |
-| 16b | `lib/services/recovery_link.dart` | Hàm thuần: đọc liên kết / địa chỉ / mã đặt lại mật khẩu | 2, 3 |
-| 17 | `lib/screens/chung/ui.dart` | Nhãn, icon theo loại, định dạng ngày giờ, báo lỗi dùng chung | 2, 4, 5 |
-| 18 | `lib/screens/chung/theme.dart` | Bộ thiết kế chung: khoảng cách, bo góc, cỡ chữ, màu và icon cố định theo loại lịch, `buildTheme` | 4, 5 |
-| 19 | `lib/screens/chung/yui_lottie.dart` | Hoạt hình Lottie, tôn trọng "giảm chuyển động" | 6, 8 |
-| 20 | `lib/screens/a_dang_nhap/login_screen.dart` | Đăng nhập, dòng "Chưa có tài khoản? Đăng ký" | 3, 4, 5, 6 |
-| 21 | `lib/screens/a_dang_nhap/signup_screen.dart` | Đăng ký: họ tên, MSSV, email, mật khẩu hai lần, kiểm tra từng ô | 3, 4, 5 |
-| 22 | `lib/screens/a_dang_nhap/password_field.dart` | Ô mật khẩu có nút hiện/ẩn | 4, 5 |
-| 23 | `lib/screens/a_dang_nhap/reset_password_screen.dart` | Quên mật khẩu | 3, 5 |
-| 24 | `lib/screens/a_dang_nhap/yui_face.dart` | Mặt Yui nhìn theo con trỏ, nhắm mắt, tự chớp mắt, thở nhẹ | 4, 5, 6 |
-| 25 | `lib/screens/b_lich/home_screen.dart` | Màn chính: tải dữ liệu, 3 tab, đặt lại nhắc | 3, 4, 5 |
-| 26 | `lib/screens/b_lich/calendar_screen.dart` | Tab Lịch: ghép lịch tháng thu gọn, thẻ Bây giờ, trục thời gian, nút "+", ngày lễ | 4, 5, 6 |
-| 27 | `lib/screens/b_lich/month_strip.dart` | Lịch tháng thu gọn được: hàng tuần ⇄ cả tháng, chấm màu theo loại, vuốt đổi tuần | 4, 5, 6 |
-| 28 | `lib/screens/b_lich/now_card.dart` | Thẻ Đang diễn ra / Tiếp theo gộp Yui, thanh tiến độ | 4, 5 |
-| 29 | `lib/screens/b_lich/day_timeline.dart` | Trục thời gian trong ngày: icon màu, dòng Rảnh, vạch bây giờ | 4, 5 |
-| 30 | `lib/screens/b_lich/schedule_form.dart` | Thêm/sửa/xóa lịch: 4 thẻ loại, 3 khối, nút Lưu cố định, điền nhanh theo tiết, trùng giờ | 3, 4, 5 |
-| 31 | `lib/screens/b_lich/search_screen.dart` | Tìm kiếm bỏ dấu tiếng Việt | 2, 4, 5 |
-| 32 | `lib/screens/c_nho_yui/assistant_screen.dart` | Màn Nhờ Yui: chat, thẻ đề xuất, lưu một lần | 3, 4, 5, 8 |
-| 33 | `lib/screens/c_nho_yui/quick_pick_bar.dart` | Thanh chọn nhanh theo bước | 4, 5 |
-| 34 | `lib/screens/d_cong_viec/work_screen.dart` | Tab Công việc: danh sách vụ, lọc, tạo vụ | 3, 4, 5 |
-| 35 | `lib/screens/d_cong_viec/case_detail_screen.dart` | Chi tiết vụ: tin, ETA, report, đóng/mở lại | 3, 4, 5 |
-| 36 | `lib/screens/e_cai_dat/settings_screen.dart` | Cài đặt: thẻ Hồ sơ, giao diện, sao lưu/khôi phục, đăng xuất | 4, 5, 6, 9 |
-| 37 | `assets/` | `yui.png`, ảnh nền, font Roboto, `holidays_vn.json`, `lottie/*.json` | 6, 8 |
-| 38 | `supabase/schema.sql`, `supabase/functions/ai-schedule/` | Bảng + RLS, Edge Function gọi Gemini | — |
-| 39 | `test/` | `logic/`, `a_dang_nhap/`, `b_lich/`, `c_nho_yui/`, `d_cong_viec/`, `e_cai_dat/`, `chung/`, `test_helpers.dart` | — |
-
-Thư mục `lib/screens/` chia theo chức năng, chữ cái đầu cho biết thứ tự dùng trong app: a đăng nhập, b lịch, c nhờ Yui, d công việc, e cài đặt, `chung` là phần dùng chung. Thư mục `test/` chia y như vậy.
+| Tài khoản | Auth, bảng `profiles` | `login_screen.dart`, `recovery_link.dart`, `profile_data.dart` | 3, 4, 5, 6 |
+| Lịch | bảng `schedules` | `calendar_screen.dart`, `schedule_item.dart`, `schedules_data.dart`, `reminders.dart` | 2, 3, 4, 5 |
+| Nhờ Yui | Edge Function `ai-schedule` (không ghi database) | `assistant.dart`, `assistant_screen.dart` | 3, 5, 8 (`image_picker`) |
+| Bài tập | bảng `tasks` | `task_item.dart`, `tasks_screen.dart`, `task_form.dart`, `tasks_data.dart` | 2, 3, 4, 5, 6 (vuốt) |
+| Điểm danh | bảng `attendance`, hàm `attendance_summary()` | `attendance.dart`, `attendance_buttons.dart`, `attendance_screen.dart` | 2 (enum), 3, 4, 5 |
+| Thống kê | hàm `weekly_stats()` | `week_stats.dart`, `stats_screen.dart`, `stats_data.dart` | 2, 3, 4, 5 |
+| Công việc | bảng `cases`, `case_messages` | `work_screen.dart`, `case_detail_screen.dart`, `eta.dart` | 2, 3, 4, 5 |
+| Cài đặt | bảng `user_settings` | `settings_screen.dart`, `backup.dart` | 4, 5, 6, 9 |
 
 ## 7. Tính năng → Lesson → file
+
+Bảng theo chức năng ở mục 6.1; bảng dưới đây theo từng kỹ thuật.
 
 Nội dung từng Lesson theo `CLAUDE.md` và `SKILLS.md`: 2 là class/enum/List/switch, 3 là abstract/kế thừa/mixin/async, 4 là các widget cơ bản, 5 là Stateless/Stateful/setState/Navigator, 6 là assets và chạm, 8 là thư viện pub.dev, 9 là JSON và REST. **Lesson 1 và 7 chưa có mô tả trong hai file đó**, nên ở Lesson 1 chỉ ghi phần khởi tạo project (cần Chiến kiểm lại), Lesson 7 chưa gắn tính năng nào.
 
 | Tính năng | Lesson | File |
 |---|---|---|
 | Tạo project, `runApp`, `MaterialApp`, theme | 1 | `lib/main.dart`, `pubspec.yaml` |
-| enum loại lịch, `List`, `switch` đổi loại → nhãn/biểu tượng | 2 | `schedule_item.dart`, `lib/screens/chung/ui.dart` |
-| Điền nhanh theo tiết (`const periodTimes`) | 2 | `lib/models/schedule_item.dart` |
+| enum loại lịch, `List`, `switch` đổi loại → nhãn/biểu tượng | 2 | `schedule_item.dart`, `lib/chung/ui.dart` |
+| Điền nhanh theo tiết (`const periodTimes`) | 2 | `lib/chuc_nang/b_lich/models/schedule_item.dart` |
 | Ca qua đêm, lặp tuần, kiểm tra trùng giờ | 2, 3 | `schedule_item.dart` (`computeEnd`, `weeklySeries`, `conflictsOf`) |
 | Chuỗi lặp `seriesId`, xóa "chỉ lịch này / từ đây / cả chuỗi" | 2, 3 | `schedule_item.dart`, `schedule_form.dart`, `app_store.dart` |
-| Tìm kiếm bỏ dấu tiếng Việt (`foldText`) | 2 | `lib/screens/b_lich/search_screen.dart` |
-| Đọc ETA từ tin nhắn (regex) | 2, 3 | `lib/services/eta.dart` |
-| Câu Yui nói: hàm thuần `yuiSays` | 2, 3 | `lib/services/yui_says.dart` |
-| Chọn nhanh: hàm thuần `QuickPick`, tính ngày T2…CN, ghép câu | 2, 3 | `lib/services/quick_pick.dart` |
-| 4 loại lịch kế thừa `ScheduleItem` (abstract), mixin `Remindable` | 3 | `lib/models/schedule_item.dart` |
-| Kho dữ liệu: `abstract AppStore` + `MemoryStore` + `SupabaseStore` | 3 | `lib/data/` |
+| Tìm kiếm bỏ dấu tiếng Việt (`foldText`) | 2 | `lib/chuc_nang/b_lich/screens/search_screen.dart` |
+| Đọc ETA từ tin nhắn (regex) | 2, 3 | `lib/chuc_nang/g_cong_viec/eta.dart` |
+| Câu Yui nói: hàm thuần `yuiSays` | 2, 3 | `lib/chuc_nang/b_lich/yui_says.dart` |
+| Chọn nhanh: hàm thuần `QuickPick`, tính ngày T2…CN, ghép câu | 2, 3 | `lib/chuc_nang/c_nho_yui/quick_pick.dart` |
+| 4 loại lịch kế thừa `ScheduleItem` (abstract), mixin `Remindable` | 3 | `lib/chuc_nang/b_lich/models/schedule_item.dart` |
+| Kho dữ liệu: `abstract AppStore` + `MemoryStore` + `SupabaseStore` | 3 | `lib/du_lieu/` |
 | `async/await`, `Future`, kiểm tra `mounted`, lỗi tiếng Việt | 3 | `supabase_store.dart`, mọi màn hình |
-| Trợ lý AI: `abstract Assistant`, `SupabaseAssistant`, `DemoAssistant` | 3 | `lib/services/assistant.dart` |
-| Thông báo nhắc lịch (app đóng vẫn báo) | 3 | `lib/services/reminders.dart`, `android/app/src/main/AndroidManifest.xml` |
-| Đăng nhập, đăng ký, quên mật khẩu (Supabase Auth) | 3, 5 | `lib/screens/a_dang_nhap/` |
+| Trợ lý AI: `abstract Assistant`, `SupabaseAssistant`, `DemoAssistant` | 3 | `lib/chuc_nang/c_nho_yui/assistant.dart` |
+| Thông báo nhắc lịch (app đóng vẫn báo) | 3 | `lib/chuc_nang/b_lich/reminders.dart`, `android/app/src/main/AndroidManifest.xml` |
+| Đăng nhập, đăng ký, quên mật khẩu (Supabase Auth) | 3, 5 | `lib/chuc_nang/a_tai_khoan/screens/` |
 | Container, Row, Column, Stack, Text, Image, Button, Icon | 4 | `calendar_screen.dart`, `work_screen.dart`, `home_screen.dart` |
-| Thanh chọn nhanh: `Wrap`, nút ≥ 40, `showDatePicker`, `showTimePicker` | 4, 5 | `lib/screens/c_nho_yui/quick_pick_bar.dart` |
-| `StatelessWidget` / `StatefulWidget`, `setState`, `initState`/`dispose` | 5 | mọi màn hình trong `lib/screens/` |
+| Thanh chọn nhanh: `Wrap`, nút ≥ 40, `showDatePicker`, `showTimePicker` | 4, 5 | `lib/chuc_nang/c_nho_yui/screens/quick_pick_bar.dart` |
+| `StatelessWidget` / `StatefulWidget`, `setState`, `initState`/`dispose` | 5 | mọi màn hình trong `screens/` của từng chức năng |
 | `Navigator.push` / `pop` (form, chi tiết vụ, Nhờ Yui) | 5 | `calendar_screen.dart`, `work_screen.dart` |
 | Truyền callback giữa các màn (`onChanged`) | 5 | `home_screen.dart` và các tab |
 | Hiện/ẩn mật khẩu | 5 | `password_field.dart` |
@@ -402,9 +446,9 @@ Nội dung từng Lesson theo `CLAUDE.md` và `SKILLS.md`: 2 là class/enum/List
 | Yui nhìn theo con trỏ, nhắm/mở mắt (`Listener`, `FocusNode`) | 4, 5, 6 | `login_screen.dart`, `yui_face.dart` |
 | Theme sáng/tối, màu, ảnh nền, lưu `user_settings` | 4, 5 | `lib/main.dart`, `settings_screen.dart` |
 | Thêm thư viện từ pub.dev (`flutter pub add`, `pubspec.lock`) | 8 | `pubspec.yaml` |
-| Hoạt hình Lottie từ file JSON trong assets | 8 | `lib/screens/chung/yui_lottie.dart`, `assets/lottie/` |
-| Model `Holiday` bằng `json_serializable` + `build_runner` | 9 | `lib/models/holiday.dart`, `holiday.g.dart` |
-| `jsonEncode` / `jsonDecode`: sao lưu và khôi phục lịch | 9 | `lib/services/backup.dart`, `settings_screen.dart` |
+| Hoạt hình Lottie từ file JSON trong assets | 8 | `lib/chung/yui_lottie.dart`, `assets/lottie/` |
+| Model `Holiday` bằng `json_serializable` + `build_runner` | 9 | `lib/chuc_nang/b_lich/models/holiday.dart`, `holiday.g.dart` |
+| `jsonEncode` / `jsonDecode`: sao lưu và khôi phục lịch | 9 | `lib/chuc_nang/h_cai_dat/backup.dart`, `settings_screen.dart` |
 | Ngày lễ trên lịch, Yui nói "Mai là … nè!" và khi xem ngày lễ | 2, 9 | `calendar_screen.dart`, `yui_says.dart` |
 
 Ngoài lesson (đã ghi ở đầu file tương ứng): `CustomPaint` vẽ mắt Yui (`yui_face.dart`), `AnimatedSwitcher` đổi ngày (`calendar_screen.dart`).

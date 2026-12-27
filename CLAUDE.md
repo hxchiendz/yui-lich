@@ -19,24 +19,30 @@ Theo lesson của thầy:
 - Lesson 6: assets trong pubspec, tương tác chạm.
 
 State chỉ dùng `setState` và truyền callback. Không Provider, Riverpod, Bloc, GetX, go_router, code generation.
-Thư viện ngoài chỉ gồm `supabase_flutter`, `flutter_local_notifications`, `timezone`, `flutter_localizations` (SDK). Muốn thêm thì phải nêu lý do trong `KET_QUA.md`.
+Thư viện ngoài chỉ gồm `supabase_flutter`, `flutter_local_notifications`, `timezone`, `flutter_localizations` (SDK), `image_picker` (đợt 6); đợt 3 thêm `lottie`, `dio`, `json_annotation`. Muốn thêm thì phải nêu lý do trong `KET_QUA.md`.
 Đầu mỗi file trong `lib/` có 1–3 dòng chú thích: file làm gì, dùng kiến thức Lesson nào.
 
 ## Cấu trúc
-Chi tiết, kèm sơ đồ và mô tả từng file: `SO_DO_DO_AN.md`.
+Chi tiết, kèm sơ đồ và mô tả từng file: `SO_DO_DO_AN.md`. Mỗi chức năng một thư mục.
 ```
-lib/main.dart, config.dart
-lib/models/      schedule_item (abstract ScheduleItem + 4 lớp con + mixin Remindable), work_case, profile, holiday (+ holiday.g.dart)
-lib/data/        app_store (abstract), memory_store (dữ liệu mẫu cho DEMO và test), supabase_store
-lib/services/    reminders, eta, yui_says, assistant, holidays, backup, quick_pick
-lib/screens/
-  a_dang_nhap/   login_screen, signup_screen, auth_background, password_field, reset_password_screen, yui_face
-  b_lich/        home_screen, calendar_screen, month_strip, now_card, day_timeline, schedule_form, search_screen
-  c_nho_yui/     assistant_screen, quick_pick_bar
-  d_cong_viec/   work_screen, case_detail_screen
-  e_cai_dat/     settings_screen
-  chung/         ui, theme, yui_lottie
-test/            a_dang_nhap/ b_lich/ c_nho_yui/ d_cong_viec/ e_cai_dat/ chung/ logic/, test_helpers.dart
+lib/
+  main.dart, config.dart
+  chung/          ui, theme, yui_lottie, yui_face, home_screen (khung 4 tab)
+  du_lieu/        app_store (abstract), memory_store, supabase_store, memory_base, fetch_all
+  chuc_nang/
+    a_tai_khoan/  recovery_link; models/profile; data/profile_data, profile_memory;
+                  screens/login, signup, reset_password, auth_background, password_field
+    b_lich/       holidays, reminders, yui_says; models/schedule_item, holiday;
+                  data/schedules_data, schedules_memory;
+                  screens/calendar, month_strip, now_card, day_timeline, schedule_form, search
+    c_nho_yui/    assistant, quick_pick; screens/assistant_screen, quick_pick_bar
+    d_bai_tap/    models/task_item; data/tasks_data, tasks_memory; screens/tasks_screen, task_form
+    e_diem_danh/  models/attendance; data/attendance_data, attendance_memory;
+                  screens/attendance_buttons, attendance_screen
+    f_thong_ke/   models/week_stats; data/stats_data, stats_memory; screens/stats_screen
+    g_cong_viec/  eta; models/work_case; data/cases_data, cases_memory; screens/work_screen, case_detail_screen
+    h_cai_dat/    backup; models/user_settings; data/settings_data, settings_memory; screens/settings_screen
+test/             chuc_nang/ (chia như lib), chung/, test_helpers.dart
 ```
 
 ## Chức năng
