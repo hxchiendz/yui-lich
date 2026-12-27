@@ -127,7 +127,19 @@ Màn đăng nhập bọc trong `Listener` bắt vị trí chuột/ngón tay (`on
 Không, đây là phần thêm ngoài lesson (đã ghi ở đầu file `yui_face.dart`). Lý do: ảnh `yui.png` chỉ có đôi mắt mở, nên app vẽ da che mắt cũ rồi vẽ mắt mới (mở/nhìn/nhắm). Nếu thầy hỏi: `CustomPaint` cho vẽ trực tiếp bằng `Canvas` (`drawOval`, `drawArc`); chỉ dùng cho đôi mắt, còn lại vẫn là `Stack`/`Image`/`Column` như lesson.
 
 **Quên mật khẩu đi qua mấy bước?**
-(1) Nhập email → `resetPasswordForEmail` gửi thư. (2) Dán liên kết trong thư vào app (không bấm vào liên kết, vì app chưa cấu hình mở liên kết); app lấy `token` từ liên kết bằng regex, hoặc dùng mã số nếu người dùng nhập mã. (3) `verifyOTP` xác thực, rồi `updateUser` đặt mật khẩu mới. Nếu bước đổi mật khẩu lỗi thì bấm lại không xác thực lần nữa vì liên kết chỉ dùng được một lần.
+(1) Nhập email → `resetPasswordForEmail` gửi thư (nút "Gửi lại thư" khóa 60 giây; Supabase miễn phí chỉ gửi khoảng 2 thư mỗi giờ). (2) Dán vào app; hàm thuần `parseRecovery` (`lib/services/recovery_link.dart`) nhận ra dạng nào:
+
+| Người dùng dán | App gọi |
+|---|---|
+| Liên kết trong thư chưa bấm (`?token=…`) | `verifyOTP(tokenHash:)` |
+| Địa chỉ sau khi bấm (`localhost:3000/?code=…`), phải cùng máy đã bấm "Gửi email" | `exchangeCodeForSession` |
+| Địa chỉ sau khi bấm (`#…refresh_token=…`) | `setSession` |
+| Mã số | `verifyOTP(email, token)` |
+| Địa chỉ có `error=` | báo "Liên kết đã dùng hoặc hết hạn" |
+
+(3) `updateUser` đặt mật khẩu mới. Nếu bước này lỗi thì bấm lại không xác thực lần nữa vì liên kết chỉ dùng được một lần.
+
+**Mở thẳng app từ thư (deep link).** Vào Supabase → Authentication → URL Configuration → **Redirect URLs**, thêm `vn.hutech.yuilich://reset-password`. Sau đó bấm liên kết trong thư **trên điện thoại** thì app tự mở màn "Đặt mật khẩu mới". Chưa thêm thì Supabase quay về localhost, vẫn dùng được cách dán địa chỉ ở trên.
 
 **Edge Function là gì? Vì sao gọi AI qua Edge Function mà không gọi thẳng từ app?**
 Edge Function là một đoạn code chạy trên máy chủ Supabase (`supabase/functions/ai-schedule/index.ts`), app gọi bằng `client.functions.invoke('ai-schedule', body: {...})`. Khóa Gemini nằm trong Secrets của Supabase, **không nằm trong app**; nếu để trong app thì ai giải nén app cũng lấy được khóa. Hàm còn kiểm tra người gọi đã đăng nhập (tránh người lạ dùng hết lượt miễn phí) và kiểm tra lại kết quả của AI (ngày không có thật như 31/2, hai giờ bằng nhau thì bỏ).

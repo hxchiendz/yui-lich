@@ -9,6 +9,7 @@ import 'config.dart';
 import 'data/app_store.dart';
 import 'data/memory_store.dart';
 import 'data/supabase_store.dart';
+import 'screens/a_dang_nhap/reset_password_screen.dart';
 import 'screens/b_lich/home_screen.dart';
 import 'screens/chung/theme.dart';
 import 'screens/a_dang_nhap/login_screen.dart';
@@ -24,8 +25,9 @@ Future<void> main() async {
 
 class YuiApp extends StatefulWidget {
   /// [store] có sẵn = bỏ qua đăng nhập (DEMO và test). null = dùng Supabase.
-  const YuiApp({super.key, this.store, this.assistant});
+  const YuiApp({super.key, this.store, this.assistant, this.authChanges});
   final AppStore? store;
+  final Stream<AuthState>? authChanges; // test truyền luồng giả
 
   /// Trợ lý AI cho DEMO/test (mặc định DemoAssistant). Bản Supabase luôn dùng SupabaseAssistant.
   final Assistant? assistant;
@@ -37,12 +39,31 @@ class YuiApp extends StatefulWidget {
 class _YuiAppState extends State<YuiApp> {
   UserSettings settings = const UserSettings();
   StreamSubscription<AuthState>? authSub;
+  final navigator = GlobalKey<NavigatorState>();
+  final messenger = GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
     super.initState();
-    // Đăng nhập/đăng xuất thì dựng lại để chuyển màn.
-    if (widget.store == null) authSub = Supabase.instance.client.auth.onAuthStateChange.listen((_) => setState(() {}));
+    final changes = widget.authChanges ?? (widget.store == null ? Supabase.instance.client.auth.onAuthStateChange : null);
+    authSub = changes?.listen((state) {
+      setState(() {}); // đăng nhập/đăng xuất thì dựng lại để chuyển màn
+      // Mở app bằng liên kết đặt lại mật khẩu: hiện màn đặt mật khẩu mới.
+      if (state.event == AuthChangeEvent.passwordRecovery && !ResetPasswordScreen.pasting) {
+        afterFrame(() => navigator.currentState?.push(MaterialPageRoute<void>(builder: (_) => const ResetPasswordScreen(recovered: true))));
+      }
+    }, onError: (Object e) {
+      // Chỉ báo lỗi của liên kết; lỗi làm mới phiên (mất mạng) thì bỏ qua như trước.
+      if (e is AuthException && (e.statusCode == 'otp_expired' || e.message.contains('Code verifier'))) {
+        afterFrame(() => messenger.currentState?.showSnackBar(SnackBar(content: Text(describeError(e)))));
+      }
+    });
+  }
+
+  /// Lúc mới mở app, sự kiện có thể tới trước khi Navigator dựng xong.
+  void afterFrame(VoidCallback job) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => job());
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
@@ -77,6 +98,8 @@ class _YuiAppState extends State<YuiApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorKey: navigator,
+      scaffoldMessengerKey: messenger,
       // Android 12+ mặc định có hiệu ứng giãn khi cuộn quá đầu/cuối; tắt đi cho mượt và gọn.
       scrollBehavior: const MaterialScrollBehavior().copyWith(overscroll: false),
       title: 'Yui Lịch',

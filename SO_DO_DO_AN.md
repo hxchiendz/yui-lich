@@ -42,7 +42,7 @@ Ngày lễ lấy bằng `dio` từ API công khai (chỉ gửi năm), lỗi mạ
 flowchart TD
   Start(["Mở app"]) --> Check{"Có phiên đăng nhập<br/>hoặc chạy DEMO?"}
   Check -- "chưa" --> Login["Đăng nhập / Đăng ký"]
-  Login -- "Quên mật khẩu" --> Reset["Quên mật khẩu<br/>gửi email, dán liên kết"]
+  Login -- "Quên mật khẩu" --> Reset["Quên mật khẩu<br/>gửi email, dán liên kết<br/>hoặc mở bằng deep link"]
   Reset --> Login
   Login -- "thành công" --> Home
   Check -- "rồi" --> Home
@@ -341,6 +341,7 @@ classDiagram
 | 14 | `lib/services/assistant.dart` | `abstract Assistant`, gọi Edge Function, đổi JSON của AI thành lịch | 3 |
 | 15 | `lib/services/holidays.dart` | Lấy ngày lễ bằng `dio`, có file dự phòng | 8, 9 |
 | 16 | `lib/services/backup.dart` | Sao lưu và khôi phục lịch bằng JSON | 9 |
+| 16b | `lib/services/recovery_link.dart` | Hàm thuần: đọc liên kết / địa chỉ / mã đặt lại mật khẩu | 2, 3 |
 | 17 | `lib/screens/chung/ui.dart` | Nhãn, icon theo loại, định dạng ngày giờ, báo lỗi dùng chung | 2, 4, 5 |
 | 18 | `lib/screens/chung/theme.dart` | Bộ thiết kế chung: khoảng cách, bo góc, cỡ chữ, màu và icon cố định theo loại lịch, `buildTheme` | 4, 5 |
 | 19 | `lib/screens/chung/yui_lottie.dart` | Hoạt hình Lottie, tôn trọng "giảm chuyển động" | 6, 8 |

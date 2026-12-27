@@ -2,6 +2,16 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — YEU_CAU_5 mục 0: sửa Quên mật khẩu
+
+- `lib/services/recovery_link.dart` (thêm): `parseRecovery` nhận liên kết chưa bấm, địa chỉ `?code=`, `#refresh_token=`, mã số, địa chỉ lỗi.
+- `lib/screens/a_dang_nhap/reset_password_screen.dart` (sửa): gọi đúng hàm Supabase theo từng dạng, chữ hướng dẫn mới, nút Gửi lại khóa 60 giây, chế độ "Đặt mật khẩu mới" (2 ô) cho deep link.
+- `lib/main.dart` (sửa): sự kiện `passwordRecovery` mở màn đặt mật khẩu; liên kết hết hạn thì báo.
+- `lib/data/supabase_store.dart` (sửa): câu tiếng Việt cho liên kết đã dùng, sai máy, hết lượt gửi thư.
+- `android/app/src/main/AndroidManifest.xml` (sửa): intent-filter `vn.hutech.yuilich://reset-password`, tắt deep link mặc định của Flutter.
+- `test/a_dang_nhap/quen_mat_khau_test.dart` (thêm), `test/a_dang_nhap/login_test.dart` (bỏ test của hàm `tokenFromLink` đã thay).
+- `README.md`, `SO_DO_DO_AN.md` (sửa): cách hoạt động, Redirect URLs, file mới.
+
 ## 26/12/2026 — Đợt 5 (YEU_CAU_5): làm lại giao diện theo mẫu tham khảo (chỉ giao diện, không đổi logic)
 
 Mỗi mục A → G một commit riêng, mục H là kiểm tra + ảnh + tài liệu. Không đổi `AppStore`, model, schema, nhắc lịch hay luồng dữ liệu.

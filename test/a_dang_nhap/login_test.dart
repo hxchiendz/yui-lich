@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yui_lich/screens/a_dang_nhap/login_screen.dart';
 import 'package:yui_lich/screens/a_dang_nhap/password_field.dart';
-import 'package:yui_lich/screens/a_dang_nhap/reset_password_screen.dart';
 import 'package:yui_lich/screens/a_dang_nhap/yui_face.dart';
 
 import '../test_helpers.dart';
@@ -54,11 +53,6 @@ void main() {
     await mouse.moveTo(center + const Offset(-80, 0));
     await t.pumpAndSettle();
     expect(face(t).gaze.dx, closeTo(-.5, .01));
-  });
-
-  test('lấy mã từ liên kết trong email', () {
-    expect(tokenFromLink('https://x.supabase.co/auth/v1/verify?token=pkce_ab12&type=recovery&redirect_to=http://localhost:3000'), 'pkce_ab12');
-    expect(tokenFromLink('123456'), null);
   });
 
   testWidgets('Quên mật khẩu mở màn mới và mang theo email', (t) async {
