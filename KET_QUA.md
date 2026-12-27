@@ -2,6 +2,32 @@
 
 Ghi ngày 20/12/2026. File này ghi đúng những gì đã chạy và thấy; việc chưa kiểm tra được ghi rõ ở mục 4.
 
+## Đợt 6 (27/12/2026, `YEU_CAU_6.md`)
+
+### Đã làm
+- Sắp xếp lại `lib/` và `test/` theo chức năng (mục 2). Bài tập, điểm danh, thống kê tuần, nhập thời khóa biểu từ ảnh (mục 3–6). Tài liệu (mục 7).
+- **Thư viện thêm:** `image_picker` (thư viện từ pub.dev, Lesson 8): cần để chọn ảnh từ thư viện hoặc chụp. Không thêm quyền Android, vì plugin mở app camera và bộ chọn ảnh của máy.
+- Context7 không có trong phiên này. Đã dùng Superpowers (kế hoạch ở `docs/superpowers/plans/2026-12-27-dot-6.md`), Ponytail và UI UX Pro Max (chỉ phần kiểm tra khả năng tiếp cận).
+
+### Đã chạy thử
+| Việc | Kết quả |
+|---|---|
+| `flutter analyze` | `No issues found!` |
+| `flutter test` | `All tests passed!` (229 test) |
+| Bản DEMO trên máy ảo | Bài tập, form, điểm danh, chuyên cần, thống kê, chọn ảnh mẫu từ thư viện → 6 thẻ, dấu tím hạn nộp. Ảnh `anh_chup/60`–`66`, chế độ tối `67`, `68` |
+| Bề rộng 360dp + chữ x2 trên máy ảo | Lịch, Bài tập, Thống kê không tràn. Các màn khác chỉ kiểm bằng test giao diện |
+| Bản Supabase (`adb install -r`, còn phiên đăng nhập) | Mở được; danh sách bài tập, hàm `weekly_stats` và `attendance_summary` trả dữ liệu thật, không báo lỗi. Chỉ xem, không ghi |
+
+### Chưa chạy thử
+- **Ghi dữ liệu thật:** thêm / sửa / xóa bài tập, bấm điểm danh (upsert) trên Supabase.
+- **Nhập ảnh qua Gemini thật:** ở DEMO, 6 thẻ là dữ liệu mẫu cố định (luôn lặp 10 tuần), không đọc ảnh. Cần Chiến: mở app đang đăng nhập → Nhờ Yui → nút máy ảnh → chọn ảnh thời khóa biểu (chép bằng `adb push tham_khao/Lich_tuan_mau.png /sdcard/Pictures/`) → gõ ngày học cuối → gửi → xem thẻ.
+- Nút "Chụp ảnh" (camera) chưa bấm thử.
+- Thông báo nhắc hạn bài tập chưa đợi để thấy kêu.
+- Quên mật khẩu thật (từ đợt trước): vẫn chưa thử. Cần thêm `vn.hutech.yuilich://reset-password` vào Redirect URLs của Supabase.
+
+### Điều thấy nhưng chưa sửa
+- Thẻ "Tiếp theo" và bong bóng Yui có lúc lệch nhau 1 phút (ví dụ "Còn 11 phút" và "Còn 12 phút").
+
 ## 1. Môi trường
 
 - Flutter 3.50.3 (stable), Dart 3.14.3, cài vào `C:\flutter` (máy không có ổ D nên dùng ổ C).

@@ -2,6 +2,11 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — Đợt 6 mục 8: Ảnh chụp và kết quả
+
+- `anh_chup/60`–`68` (thêm): ảnh bản DEMO của các màn mới, 2 ảnh chế độ tối.
+- `KET_QUA.md`: việc đã chạy thử và chưa chạy thử của đợt 6.
+
 ## 27/12/2026 — Đợt 6 mục 7: Tài liệu
 
 - `SO_DO_DO_AN.md`: cây thư mục mới, bảng từng chức năng, ER thêm `tasks` và `attendance`, `security invoker`, 4 câu hỏi.
