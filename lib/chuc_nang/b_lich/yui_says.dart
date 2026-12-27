@@ -1,5 +1,6 @@
 // Câu Yui nói trong bong bóng thoại: hàm thuần (không đụng giao diện) để test được, lấy câu đầu tiên đúng.
 // Kiến thức: Lesson 2 (List, hàm, if), Lesson 3 (null safety).
+import '../d_bai_tap/models/task_item.dart';
 import 'models/holiday.dart';
 import 'models/schedule_item.dart';
 import '../../chung/ui.dart' show fmtTime, sameDay, weekdayName;
@@ -8,7 +9,7 @@ import '../../chung/ui.dart' show fmtTime, sameDay, weekdayName;
 int calendarDaysBetween(DateTime from, DateTime to) =>
     DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
-String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {List<Holiday> holidays = const []}) {
+String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {List<Holiday> holidays = const [], List<TaskItem> tasks = const []}) {
   final sorted = [...items]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
 
   // 1. Đang diễn ra.
@@ -54,6 +55,12 @@ String yuiSays(List<ScheduleItem> items, DateTime selectedDay, DateTime now, {Li
     if (days == 0) return 'Hôm nay thi ${i.title} lúc ${fmtTime(i.startsAt)}, cố lên nha!';
     if (days == 1) return 'Ngày mai thi ${i.title}, ôn bài nha!';
     return 'Còn $days ngày nữa là thi ${i.title}, ôn bài nha!';
+  }
+
+  // 6b. Có bài hạn trong 3 ngày tới.
+  final due = [for (final t in pendingTasks(tasks)) if (t.dueAt.isAfter(now)) t];
+  if (due.isNotEmpty && calendarDaysBetween(now, due.first.dueAt) <= 3) {
+    return 'Còn ${due.length} bài chưa nộp, gần nhất là ${due.first.title} hạn ${weekdayName(due.first.dueAt).toLowerCase()} nè!';
   }
 
   // 7. Hôm nay còn lịch.

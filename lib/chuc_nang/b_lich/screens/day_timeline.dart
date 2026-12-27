@@ -2,6 +2,7 @@
 // Kiến thức: Lesson 4 (Row, Column, Stack, Container, Icon), Lesson 5 (StatelessWidget, callback), Lesson 2 (List, vòng lặp). Thêm ngoài lesson: IntrinsicHeight.
 import 'package:material_ui/material_ui.dart';
 
+import '../../d_bai_tap/models/task_item.dart';
 import '../models/holiday.dart';
 import '../models/schedule_item.dart';
 import '../../../chung/theme.dart';
@@ -15,7 +16,10 @@ const freeGapMinutes = 30;
 double cardMinHeight(ScheduleItem i) => (56 + i.endsAt.difference(i.startsAt).inMinutes * .4).clamp(72.0, 160.0);
 
 class DayTimeline extends StatelessWidget {
-  const DayTimeline({super.key, required this.day, required this.items, required this.now, required this.onOpen, this.holiday});
+  const DayTimeline({super.key, required this.day, required this.items, required this.now, required this.onOpen, this.holiday, this.due = const [], this.onOpenTask});
+
+  final List<TaskItem> due; // bài chưa xong có hạn trong [day]
+  final ValueChanged<TaskItem>? onOpenTask;
 
   final DateTime day;
   final List<ScheduleItem> items; // lịch bắt đầu trong [day], đã xếp theo giờ
@@ -148,6 +152,14 @@ class DayTimeline extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: Space.sm),
           child: Text('🎉 ${holiday!.localName}', style: TextStyle(color: scheme.error, fontWeight: FontWeight.w700)),
+        ),
+      for (final t in due)
+        InkWell(
+          onTap: () => onOpenTask?.call(t),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.md),
+            child: Text('📌 Hạn nộp: ${t.title} lúc ${fmtTime(t.dueAt)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: Sizes.body)),
+          ),
         ),
       if (items.isEmpty)
         Padding(

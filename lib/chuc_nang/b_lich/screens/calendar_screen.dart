@@ -9,6 +9,8 @@ import '../../../du_lieu/app_store.dart';
 import '../models/holiday.dart';
 import '../models/schedule_item.dart';
 import '../../c_nho_yui/assistant.dart';
+import '../../d_bai_tap/models/task_item.dart';
+import '../../d_bai_tap/screens/task_form.dart';
 import '../yui_says.dart';
 import '../../c_nho_yui/screens/assistant_screen.dart';
 import 'schedule_form.dart';
@@ -21,7 +23,10 @@ import '../../../chung/ui.dart';
 import '../../../chung/yui_lottie.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key, required this.store, required this.assistant, required this.items, required this.onChanged, this.loading = false, this.holidays = const [], this.greetingName = ''});
+  const CalendarScreen({super.key, required this.store, required this.assistant, required this.items, required this.onChanged, this.loading = false, this.holidays = const [], this.greetingName = '', this.tasks = const [], this.subjects = const []});
+
+  final List<TaskItem> tasks;
+  final List<String> subjects; // tên môn để gợi ý khi thêm bài tập
 
   final AppStore store;
   final Assistant assistant;
@@ -98,6 +103,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => ScheduleFormScreen(store: widget.store, existing: widget.items, item: item, initialDay: selected)),
+    );
+    if (saved == true) widget.onChanged();
+  }
+
+  Future<void> openTask([TaskItem? task]) async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => TaskFormScreen(store: widget.store, task: task, subjects: widget.subjects, initialDay: selected)),
     );
     if (saved == true) widget.onChanged();
   }
@@ -184,6 +197,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             addChoice(sheet, Icons.edit_calendar, 'Thêm lịch', 'Điền tên, giờ, nhắc trước và lặp hằng tuần', 'form'),
+            addChoice(sheet, Icons.assignment_add, 'Thêm bài tập', 'Ghi hạn nộp để Yui nhắc', 'task'),
             addChoice(sheet, Icons.auto_awesome, 'Nhờ Yui', 'Chọn nhanh hoặc kể cho Yui, Yui soạn lịch giúp bạn', 'assistant'),
           ]),
         ),
@@ -191,6 +205,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
     if (!mounted) return;
     if (choice == 'form') openForm();
+    if (choice == 'task') openTask();
     if (choice == 'assistant') openAssistant();
   }
 
@@ -236,11 +251,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
             expanded: expanded,
             items: widget.items,
             holidays: widget.holidays,
+            dueDays: {for (final t in pendingTasks(widget.tasks)) dayOnly(t.dueAt)},
             onSelect: (day, column) => select(day, gaze: Offset((column - 3) / 3, -.8)), // ô nằm phía trên Yui, nên Yui liếc lên về phía ngày đó
             onExpanded: (v) => setState(() => expanded = v),
             onStep: step,
           ),
-          NowCard(items: widget.items, now: now, showInfo: isToday, says: yuiSays(widget.items, selected, now, holidays: widget.holidays), look: look, blinking: blinking, onOpen: openForm),
+          NowCard(items: widget.items, now: now, showInfo: isToday, says: yuiSays(widget.items, selected, now, holidays: widget.holidays, tasks: widget.tasks), look: look, blinking: blinking, onOpen: openForm),
           const SizedBox(height: Space.lg),
           Text('${weekdayName(selected)}, ${fmtDate(selected)}', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: Space.sm),
@@ -253,7 +269,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 duration: slide,
                 transitionBuilder: slideTransition,
                 layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
-                child: DayTimeline(key: ValueKey(dayOnly(selected)), day: selected, items: dayItems, now: now, holiday: holidayOn(widget.holidays, selected), onOpen: openForm),
+                child: DayTimeline(key: ValueKey(dayOnly(selected)), day: selected, items: dayItems, now: now, holiday: holidayOn(widget.holidays, selected), onOpen: openForm, due: [for (final t in pendingTasks(widget.tasks)) if (sameDay(t.dueAt, selected)) t], onOpenTask: openTask),
               ),
             ),
           ),

@@ -2,6 +2,14 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — Đợt 6 mục 3: Bài tập / deadline
+
+- `lib/chuc_nang/d_bai_tap/` (thêm): `models/task_item.dart`, `data/tasks_data.dart` + `tasks_memory.dart` (bảng `tasks`), `screens/tasks_screen.dart`, `screens/task_form.dart`.
+- `lib/du_lieu/` (sửa): `AppStore` thêm `loadTasks`, `addTask`, `updateTask`, `deleteTask`, `setTaskDone`.
+- `lib/chung/home_screen.dart` (sửa): tab thứ 2 "Bài tập".
+- `b_lich`: chấm tím ngày có hạn (`month_strip`, `theme.dart`), dòng "📌 Hạn nộp" (`day_timeline`), lựa chọn "Thêm bài tập" ở nút "+" (`calendar_screen`), nhắc hạn nộp chung giới hạn 60 (`reminders`), luật bài hạn trong 3 ngày (`yui_says`).
+- `test/chuc_nang/d_bai_tap/bai_tap_test.dart` (thêm); `test/test_helpers.dart` (sửa): bảng "+" có thể phải cuộn ở chữ lớn.
+
 ## 27/12/2026 — Đợt 6 mục 2: mỗi chức năng một thư mục (không đổi logic)
 
 Chỉ chuyển file và sửa import. Phần database tách khỏi `SupabaseStore` / `MemoryStore` thành `mixin` trong thư mục chức năng; tên hàm `AppStore` giữ nguyên.

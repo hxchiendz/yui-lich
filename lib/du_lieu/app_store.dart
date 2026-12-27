@@ -2,6 +2,7 @@
 // Kiến thức: Lesson 3 (abstract class, Future/async), Lesson 2 (enum, List).
 import '../chuc_nang/a_tai_khoan/models/profile.dart';
 import '../chuc_nang/b_lich/models/schedule_item.dart';
+import '../chuc_nang/d_bai_tap/models/task_item.dart';
 import '../chuc_nang/g_cong_viec/models/work_case.dart';
 import '../chuc_nang/h_cai_dat/models/user_settings.dart';
 
@@ -17,6 +18,12 @@ abstract class AppStore {
 
   /// Xóa cả chuỗi lặp trong một lệnh. Có [from] thì chỉ xóa các lịch bắt đầu từ mốc đó trở đi.
   Future<void> deleteSeries(String seriesId, {DateTime? from});
+
+  Future<List<TaskItem>> loadTasks();
+  Future<void> addTask(TaskItem task);
+  Future<void> updateTask(TaskItem task);
+  Future<void> deleteTask(String id);
+  Future<void> setTaskDone(String id, bool done);
 
   Future<List<WorkCase>> loadCases();
   Future<WorkCase> createCase(String driver, String source, String body);

@@ -1,4 +1,4 @@
-// Màn chính: tải dữ liệu, thanh tab dưới (Lịch / Công việc / Cài đặt), ảnh nền, đặt lại nhắc lịch.
+// Màn chính: tải dữ liệu, thanh tab dưới (Lịch / Bài tập / Công việc / Cài đặt), ảnh nền, đặt lại nhắc lịch.
 // Kiến thức: Lesson 5 (StatefulWidget, setState, initState, truyền callback), Lesson 4 (Stack, Image), Lesson 3 (async/await).
 import 'dart:async';
 
@@ -11,6 +11,8 @@ import '../chuc_nang/a_tai_khoan/models/profile.dart';
 import '../chuc_nang/b_lich/models/schedule_item.dart';
 import '../chuc_nang/g_cong_viec/models/work_case.dart';
 import '../chuc_nang/c_nho_yui/assistant.dart';
+import '../chuc_nang/d_bai_tap/models/task_item.dart';
+import '../chuc_nang/d_bai_tap/screens/tasks_screen.dart';
 import '../chuc_nang/b_lich/holidays.dart';
 import '../chuc_nang/b_lich/reminders.dart';
 import '../chuc_nang/b_lich/screens/calendar_screen.dart';
@@ -39,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String error = '';
   List<ScheduleItem> schedules = [];
   List<WorkCase> cases = [];
+  List<TaskItem> tasks = [];
   List<Holiday> holidays = []; // tải 1 lần khi mở màn, giữ trong bộ nhớ
   Profile profile = const Profile();
 
@@ -60,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final s = await widget.store.loadSchedules();
       final c = await widget.store.loadCases();
+      final t = await widget.store.loadTasks();
       // Chỉ tải cài đặt lần đầu, để lần tải lại không ghi đè thay đổi người dùng vừa chọn.
       final settings = loaded ? null : await widget.store.loadSettings();
       if (!loaded) profile = await widget.store.loadProfile().catchError((_) => const Profile()); // lỗi hồ sơ không chặn app
@@ -67,10 +71,11 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         schedules = s;
         cases = c;
+        tasks = t;
         loaded = true;
       });
       if (settings != null) widget.onSettings(settings);
-      unawaited(Reminders.sync(s, c)); // đặt lại tối đa 60 mốc gần nhất
+      unawaited(Reminders.sync(s, c, t)); // đặt lại tối đa 60 mốc gần nhất
     } catch (e) {
       if (!mounted) return;
       error = describeError(e);
@@ -93,8 +98,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
     }
+    // Tên các môn đã có lịch học, để gợi ý ở form bài tập.
+    final subjects = {for (final s in schedules) if (s.kind == ScheduleKind.study) s.title}.toList()..sort();
     return IndexedStack(index: tab, children: [
-      CalendarScreen(store: widget.store, assistant: widget.assistant, greetingName: profile.firstName, items: schedules, onChanged: load, loading: loading, holidays: holidays),
+      CalendarScreen(store: widget.store, assistant: widget.assistant, greetingName: profile.firstName, items: schedules, onChanged: load, loading: loading, holidays: holidays, tasks: tasks, subjects: subjects),
+      TasksScreen(store: widget.store, tasks: tasks, subjects: subjects, onChanged: load, loading: loading),
       WorkScreen(store: widget.store, cases: cases, onChanged: load, loading: loading),
       SettingsScreen(
         store: widget.store,
@@ -131,6 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onDestinationSelected: (i) => setState(() => tab = i),
         destinations: [
           const NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'Lịch'),
+          const NavigationDestination(icon: Icon(Icons.assignment_outlined), selectedIcon: Icon(Icons.assignment), label: 'Bài tập'),
           NavigationDestination(
             icon: Badge(label: Text('$openCount'), isLabelVisible: openCount > 0, child: const Icon(Icons.forum_outlined)),
             selectedIcon: Badge(label: Text('$openCount'), isLabelVisible: openCount > 0, child: const Icon(Icons.forum)),

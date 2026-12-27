@@ -88,5 +88,8 @@ ThemeData buildTheme(Color seed, Brightness b) {
   );
 }
 
+/// Chấm tím trên lịch: ngày có hạn nộp bài.
+Color dueDotColor(Brightness b) => b == Brightness.dark ? const Color(0xffd7a8f0) : const Color(0xff8e24aa);
+
 /// Màu vạch "bây giờ" trên trục thời gian: đỏ, đủ sáng để thấy rõ ở cả nền sáng và tối.
 Color nowLineColor(Brightness b) => b == Brightness.dark ? const Color(0xffff6b6b) : const Color(0xffd32f2f);

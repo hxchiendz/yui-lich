@@ -23,7 +23,10 @@ class MonthStrip extends StatelessWidget {
     required this.onSelect,
     required this.onExpanded,
     required this.onStep,
+    this.dueDays = const {},
   });
+
+  final Set<DateTime> dueDays; // ngày có bài chưa nộp: thêm một chấm tím
 
   final DateTime selected;
   final bool expanded; // false: một hàng tuần, true: cả tháng
@@ -64,6 +67,8 @@ class MonthStrip extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               for (final k in dotKinds(items, day))
                 Container(width: 6, height: 6, margin: const EdgeInsets.symmetric(horizontal: 1), decoration: BoxDecoration(shape: BoxShape.circle, color: KindStyle.of(Theme.of(context).brightness, k).accent)),
+              if (dueDays.contains(day))
+                Container(key: Key('dueDot${day.day}'), width: 6, height: 6, margin: const EdgeInsets.symmetric(horizontal: 1), decoration: BoxDecoration(shape: BoxShape.circle, color: dueDotColor(Theme.of(context).brightness))),
             ]),
           ),
         ]),

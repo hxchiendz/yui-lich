@@ -88,6 +88,8 @@ ScheduleItem plain(String title, int offset, {int h = 10, ScheduleKind kind = Sc
 Future<void> openAddSheet(WidgetTester tester, String choice) async {
   await tester.tap(find.byTooltip('Thêm'));
   await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text(choice)); // chữ lớn thì bảng phải cuộn
+  await tester.pumpAndSettle();
   await tester.tap(find.text(choice));
   await tester.pumpAndSettle();
 }
