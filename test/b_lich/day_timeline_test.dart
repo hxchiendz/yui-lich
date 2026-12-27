@@ -32,13 +32,17 @@ void main() {
     expect(find.byKey(nowLine), findsNothing);
   });
 
-  testWidgets('đang diễn ra: vạch cắt ngang đúng thẻ đó, không thêm vạch thứ hai', (t) async {
+  testWidgets('đang diễn ra: vạch nằm cạnh đúng thẻ đó, không đè lên thẻ hay giờ, không thêm vạch thứ hai', (t) async {
     await t.pumpWidget(timeline([item('Đang học', 13, 0, 15, 0), item('Sau đó', 16, 0, 17, 0)]));
     expect(find.byKey(nowLine), findsOneWidget);
     final card = t.getRect(find.text('Đang học'));
     final y = t.getCenter(find.byKey(nowLine)).dy;
     expect(y, greaterThan(card.top - 20)); // nằm trong khoảng thẻ đang diễn ra
     expect(y, lessThan(t.getCenter(find.text('Sau đó')).dy));
+    final line = t.getRect(find.byKey(nowLine));
+    expect(line.right, lessThanOrEqualTo(t.getRect(find.byType(Card).first).left + 4)); // Card có lề 4
+    expect(line.overlaps(t.getRect(find.text('13:00'))), false);
+    expect(line.overlaps(t.getRect(find.text('15:00'))), false);
   });
 
   testWidgets('mọi lịch đã qua: vạch nằm cuối danh sách', (t) async {

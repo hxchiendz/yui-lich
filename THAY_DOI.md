@@ -2,6 +2,14 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 27/12/2026 — YEU_CAU_5 mục I: sửa nhỏ sau khi xem ảnh
+
+- `lib/screens/b_lich/calendar_screen.dart` (sửa): đệm dưới 96 → 120 để lịch cuối cuộn lên hẳn trên nút "+".
+- `lib/screens/b_lich/now_card.dart` (sửa): bong bóng Yui xuống dưới, tên lịch dài có cả bề ngang.
+- `lib/screens/b_lich/day_timeline.dart` (sửa): vạch "bây giờ" khi đang diễn ra chỉ nằm ở cột giờ và đường dọc, không cắt chữ trong thẻ.
+- `test/b_lich/day_timeline_test.dart`, `test/b_lich/now_card_test.dart` (sửa): kiểm tra hai chỗ trên.
+- `anh_chup/50_lich_tuan.png`, `anh_chup/52_truc_thoi_gian_bay_gio.png` (chụp lại, bản DEMO).
+
 ## 27/12/2026 — YEU_CAU_5 mục 0: sửa Quên mật khẩu
 
 - `lib/services/recovery_link.dart` (thêm): `parseRecovery` nhận liên kết chưa bấm, địa chỉ `?code=`, `#refresh_token=`, mã số, địa chỉ lỗi.

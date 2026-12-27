@@ -108,9 +108,19 @@ class DayTimeline extends StatelessWidget {
         ),
       ]),
     );
+    // Đang diễn ra: vạch chỉ chạy ở cột giờ + đường dọc (dừng trước thẻ), và nằm dưới phần ghi giờ của hàng.
     final child = fraction == null
         ? row
-        : Stack(children: [row, Positioned.fill(child: IgnorePointer(child: Align(alignment: Alignment(0, -1 + 2 * fraction), child: _nowLine(context, key: const Key('nowLine')))))]);
+        : Stack(children: [
+            row,
+            Positioned(
+              left: 0,
+              top: Space.md + MediaQuery.textScalerOf(context).scale(40),
+              bottom: Space.sm,
+              width: _timeWidth(context) + _track + Space.md,
+              child: IgnorePointer(child: Align(alignment: Alignment(0, -1 + 2 * fraction), child: _nowLine(context, key: const Key('nowLine')))),
+            ),
+          ]);
     return Opacity(opacity: past ? .55 : 1, child: child);
   }
 

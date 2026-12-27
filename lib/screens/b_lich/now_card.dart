@@ -1,4 +1,4 @@
-// Thẻ gộp "Đang diễn ra / Tiếp theo" và Yui: Yui nhỏ kèm bong bóng câu nói, bên phải là lịch hiện tại (thanh tiến độ) hoặc lịch kế (còn bao lâu).
+// Thẻ gộp "Đang diễn ra / Tiếp theo" và Yui: hàng trên là Yui nhỏ + lịch hiện tại (thanh tiến độ) hoặc lịch kế (còn bao lâu), bong bóng câu nói nằm dưới.
 // Kiến thức: Lesson 4 (Row, Column, Container, Text), Lesson 5 (StatelessWidget, callback). Thêm ngoài lesson: LinearProgressIndicator.
 import 'dart:math' as math;
 
@@ -96,10 +96,10 @@ class NowCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(Space.lg),
           child: showInfo
-              ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(flex: 5, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [yui, _bubble(context, tailUp: true)])),
-                  const SizedBox(width: Space.md),
-                  Expanded(flex: 6, child: _info(context)),
+              // Bong bóng nằm dưới hàng Yui + lịch, để tên môn dài có cả bề ngang.
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [yui, const SizedBox(width: Space.md), Expanded(child: _info(context))]),
+                  _bubble(context, tailUp: true),
                 ])
               : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [yui, Expanded(child: _bubble(context, tailUp: false))]),
         ),

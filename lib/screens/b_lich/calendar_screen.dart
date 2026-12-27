@@ -226,7 +226,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       floatingActionButton: FloatingActionButton(heroTag: 'addFab', tooltip: 'Thêm', onPressed: openAddSheet, child: const Icon(Icons.add)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, 96), // đệm dưới để nút "+" không che lịch cuối
+        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, 120), // đệm dưới: cuộn hết thì lịch cuối nằm hẳn trên nút "+"
         children: [
           if (widget.loading) const LinearProgressIndicator(),
           if (widget.greetingName.isNotEmpty) Text('Chào ${widget.greetingName}', key: const Key('greeting'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),

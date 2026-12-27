@@ -52,6 +52,15 @@ void main() {
     expect(find.text('Chưa có lịch sắp tới'), findsOneWidget);
   });
 
+  testWidgets('bong bóng Yui nằm dưới, tên lịch có bề ngang rộng', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(360, 780);
+    addTearDown(t.view.reset);
+    await t.pumpWidget(card([at('Lập trình trên thiết bị di động', 16, 0, 17, 0)]));
+    expect(t.getTopLeft(find.text('Câu của Yui')).dy, greaterThan(t.getBottomLeft(find.text('Còn 2 giờ')).dy));
+    expect(t.getSize(find.text('Lập trình trên thiết bị di động')).width, greaterThan(220));
+  });
+
   testWidgets('xem ngày khác: chỉ còn Yui và câu nói, không có Đang diễn ra / Tiếp theo', (t) async {
     await t.pumpWidget(card([at('Họp', 14, 25, 15, 0)], showInfo: false));
     expect(find.text('Câu của Yui'), findsOneWidget);
