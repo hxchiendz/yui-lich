@@ -41,6 +41,8 @@ void main() {
     await t.pumpWidget(MaterialApp(home: AssistantScreen(store: MemoryStore(), assistant: assistant, existing: const [], pickImage: (_) async => ChatImage(bytes))));
     await t.tap(find.byKey(const Key('addImage')));
     await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Chọn ảnh từ thư viện')); // chữ lớn thì bảng chọn phải cuộn
+    await t.pumpAndSettle();
     await t.tap(find.text('Chọn ảnh từ thư viện'));
     await t.pumpAndSettle();
   }

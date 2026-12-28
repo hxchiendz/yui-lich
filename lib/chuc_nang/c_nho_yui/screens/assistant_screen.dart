@@ -1,12 +1,12 @@
 // Màn "Nhờ Yui": chat với trợ lý AI, xem các thẻ lịch Yui đề xuất, sửa/bỏ, rồi bấm lưu. AI không bao giờ tự lưu.
 // Kiến thức: Lesson 8 (Lottie), Lesson 5 (StatefulWidget, setState, vòng đời, Navigator.push/pop), Lesson 3 (async/await, Future), Lesson 4 (Column, Row, Card, Wrap).
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../du_lieu/app_store.dart';
 import '../../../du_lieu/supabase_store.dart';
 import '../../b_lich/models/schedule_item.dart';
 import '../assistant.dart';
+import '../image_pick.dart';
 import '../../b_lich/screens/schedule_form.dart';
 import '../../../chung/ui.dart';
 import '../../../chung/yui_face.dart';
@@ -21,18 +21,12 @@ const _suggestions = [
   'Ca làm tối mai từ 21h tới 6h sáng hôm sau',
 ];
 
-/// Chọn ảnh bằng plugin; thu nhỏ còn cạnh dài tối đa 1600 để gửi cho nhẹ.
-Future<ChatImage?> pickWithPlugin(ImageSource source) async {
-  final file = await ImagePicker().pickImage(source: source, imageQuality: 70, maxWidth: 1600, maxHeight: 1600);
-  return file == null ? null : ChatImage(await file.readAsBytes());
-}
-
 const _timetablePrompt = 'Nhập thời khóa biểu trong ảnh, ngày học cuối là ';
 
 class AssistantScreen extends StatefulWidget {
   const AssistantScreen({super.key, required this.store, required this.assistant, required this.existing, this.pickImage = pickWithPlugin});
 
-  final Future<ChatImage?> Function(ImageSource source) pickImage; // test truyền bản giả
+  final Future<ChatImage?> Function(ImageFrom from) pickImage; // test truyền bản giả
 
   final AppStore store;
   final Assistant assistant;
@@ -121,14 +115,20 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   /// Hỏi lấy ảnh ở đâu, rồi điền sẵn câu nhờ để người dùng ghi thêm ngày học cuối.
   Future<void> addImage() async {
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showModalBottomSheet<ImageFrom>(
       context: context,
       showDragHandle: true,
       builder: (sheet) => SafeArea(
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ListTile(leading: const Icon(Icons.photo_library), title: const Text('Chọn ảnh từ thư viện'), onTap: () => Navigator.pop(sheet, ImageSource.gallery)),
-            ListTile(leading: const Icon(Icons.photo_camera), title: const Text('Chụp ảnh'), onTap: () => Navigator.pop(sheet, ImageSource.camera)),
+            ListTile(
+              leading: const Icon(Icons.attach_file),
+              title: const Text('Chọn file (kéo thả từ máy tính)'),
+              subtitle: const Text('Kéo ảnh từ máy tính thả vào cửa sổ máy ảo, rồi chọn ở đây'),
+              onTap: () => Navigator.pop(sheet, ImageFrom.file),
+            ),
+            ListTile(leading: const Icon(Icons.photo_library), title: const Text('Chọn ảnh từ thư viện'), onTap: () => Navigator.pop(sheet, ImageFrom.gallery)),
+            ListTile(leading: const Icon(Icons.photo_camera), title: const Text('Chụp ảnh'), onTap: () => Navigator.pop(sheet, ImageFrom.camera)),
           ]),
         ),
       ),
@@ -145,8 +145,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
       });
       focus.requestFocus();
       scrollToEnd();
-    } catch (_) {
-      if (mounted) setState(() => error = 'Không mở được ảnh. Bạn thử chọn ảnh khác nhé.');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e is AssistantException ? e.message : 'Không mở được ảnh. Bạn thử chọn ảnh khác nhé.')));
     }
   }
 

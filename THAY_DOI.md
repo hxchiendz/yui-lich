@@ -2,6 +2,14 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 28/12/2026 — Đợt 7 mục 2: Chọn file ảnh đã kéo thả
+
+- `pubspec.yaml`: thêm `file_selector` (Lesson 8) để mở trình chọn file của Android.
+- `c_nho_yui/image_pick.dart` (thêm): `enum ImageFrom`, chọn ảnh từ file/thư viện/camera, kiểm tra loại và 10 MB, thu nhỏ cạnh dài 1600.
+- `c_nho_yui/screens/assistant_screen.dart` (sửa): bảng chọn 3 dòng, lỗi mở ảnh hiện bằng SnackBar; phần gọi `image_picker` chuyển sang `image_pick.dart`.
+- `test/chuc_nang/c_nho_yui/anh_tkb_test.dart` (sửa): cuộn bảng chọn khi chữ lớn.
+- `test/chuc_nang/d_bai_tap/bai_tap_test.dart` (sửa, commit riêng): test phụ thuộc giờ chạy.
+
 ## 27/12/2026 — Đợt 6 mục 8: Ảnh chụp và kết quả
 
 - `anh_chup/60`–`68` (thêm): ảnh bản DEMO của các màn mới, 2 ảnh chế độ tối.
