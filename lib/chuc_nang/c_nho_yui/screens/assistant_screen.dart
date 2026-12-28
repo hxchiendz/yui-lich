@@ -1,5 +1,6 @@
 // Màn "Nhờ Yui": chat với trợ lý AI, xem các thẻ lịch Yui đề xuất, sửa/bỏ, rồi bấm lưu. AI không bao giờ tự lưu.
 // Kiến thức: Lesson 8 (Lottie), Lesson 5 (StatefulWidget, setState, vòng đời, Navigator.push/pop), Lesson 3 (async/await, Future), Lesson 4 (Column, Row, Card, Wrap).
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../du_lieu/app_store.dart';
@@ -137,7 +138,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     try {
       final image = await widget.pickImage(source);
       if (image == null || !mounted) return;
-      if (image.bytes.length > ChatImage.maxBytes) return setState(() => error = 'Ảnh quá lớn. Bạn chụp màn hình thời khóa biểu rồi chọn lại nhé.');
+      if (image.bytes.length > ChatImage.maxBytes) throw const AssistantException('Ảnh quá lớn. Bạn chụp màn hình thời khóa biểu rồi chọn lại nhé.');
       setState(() {
         attached = image;
         error = '';
@@ -312,6 +313,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [Expanded(child: Text(s)), const Icon(Icons.north_east, size: 16)])),
                     ),
                   ),
+              if (history.isEmpty && !thinking && attached == null && defaultTargetPlatform == TargetPlatform.android)
+                Card(
+                  color: scheme.secondaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.md),
+                    child: Text('📎 Có ảnh thời khóa biểu trên máy tính? Kéo thả ảnh vào cửa sổ máy ảo rồi bấm 📷 → Chọn file.', style: TextStyle(color: scheme.onSecondaryContainer)),
+                  ),
+                ),
               for (final m in history) bubble(m.text, mine: m.fromUser, image: m.image),
               if (attached != null)
                 Align(

@@ -2,6 +2,10 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 28/12/2026 — Đợt 7 mục 3: Gợi ý kéo thả
+
+- `c_nho_yui/screens/assistant_screen.dart` (sửa): thẻ gợi ý kéo thả khi chat trống (chỉ Android); lỗi "ảnh quá lớn" chuyển sang SnackBar vì dòng báo cũ bị đẩy khỏi màn hình.
+
 ## 28/12/2026 — Đợt 7 mục 2: Chọn file ảnh đã kéo thả
 
 - `pubspec.yaml`: thêm `file_selector` (Lesson 8) để mở trình chọn file của Android.
