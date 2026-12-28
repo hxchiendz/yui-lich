@@ -58,6 +58,12 @@ Mỗi chức năng một thư mục trong `lib/chuc_nang/` (a tài khoản, b l�
 - **Thống kê tuần**: giờ học, thi, làm, cá nhân; bài tập xong; chuyên cần.
 - **Nhập thời khóa biểu từ ảnh**: Nhờ Yui → nút máy ảnh → chọn ảnh → ghi ngày học cuối → gửi → xem thẻ rồi lưu.
 
+### Gửi ảnh từ máy tính bằng cách kéo thả (máy ảo)
+
+1. Kéo file ảnh (JPG, PNG, WEBP, tối đa 10 MB) từ Windows thả vào cửa sổ máy ảo. Máy ảo chép ảnh vào `Download`.
+2. Trong app: Nhờ Yui → nút máy ảnh → **Chọn file (kéo thả từ máy tính)** → chọn ảnh ở mục Recent.
+3. Ghi thêm ngày học cuối rồi gửi.
+
 ## Liên kết
 
 App không còn màn "Liên kết"; các địa chỉ hay dùng khi làm và bảo vệ đồ án nằm ở đây. Không có khóa hay mật khẩu nào trong bảng.

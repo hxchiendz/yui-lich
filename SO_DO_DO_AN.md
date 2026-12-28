@@ -84,6 +84,10 @@ sequenceDiagram
 
   U->>A: Bấm chọn nhanh từng bước, hoặc gõ tự do
   Note over A: quick_pick là hàm thuần, chưa gọi AI
+  opt Gửi kèm ảnh thời khóa biểu
+    U->>A: Nút máy ảnh: Chọn file (ảnh kéo thả), thư viện, hoặc chụp
+    A->>A: Kiểm tra loại ảnh và 10 MB, thu nhỏ cạnh dài 1600
+  end
   U->>A: Gửi cho Yui
   A->>F: functions.invoke, kèm token đăng nhập và giờ hiện tại
   F->>F: Kiểm tra đã đăng nhập chưa
@@ -385,7 +389,7 @@ lib/
     b_lich/       holidays, reminders, yui_says; models/schedule_item, holiday;
                   data/schedules_data, schedules_memory;
                   screens/calendar, month_strip, now_card, day_timeline, schedule_form, search
-    c_nho_yui/    assistant, quick_pick; screens/assistant_screen, quick_pick_bar
+    c_nho_yui/    assistant, quick_pick, image_pick; screens/assistant_screen, quick_pick_bar
     d_bai_tap/    models/task_item; data/tasks_data, tasks_memory; screens/tasks_screen, task_form
     e_diem_danh/  models/attendance; data/attendance_data, attendance_memory;
                   screens/attendance_buttons, attendance_screen
@@ -403,7 +407,7 @@ test/             chuc_nang/ (chia như lib), chung/, test_helpers.dart
 |---|---|---|---|
 | Tài khoản | Auth, bảng `profiles` | `login_screen.dart`, `recovery_link.dart`, `profile_data.dart` | 3, 4, 5, 6 |
 | Lịch | bảng `schedules` | `calendar_screen.dart`, `schedule_item.dart`, `schedules_data.dart`, `reminders.dart` | 2, 3, 4, 5 |
-| Nhờ Yui | Edge Function `ai-schedule` (không ghi database) | `assistant.dart`, `assistant_screen.dart` | 3, 5, 8 (`image_picker`) |
+| Nhờ Yui | Edge Function `ai-schedule` (không ghi database) | `assistant.dart`, `assistant_screen.dart`, `image_pick.dart` | 2 (enum), 3, 5, 8 (`image_picker`, `file_selector`) |
 | Bài tập | bảng `tasks` | `task_item.dart`, `tasks_screen.dart`, `task_form.dart`, `tasks_data.dart` | 2, 3, 4, 5, 6 (vuốt) |
 | Điểm danh | bảng `attendance`, hàm `attendance_summary()` | `attendance.dart`, `attendance_buttons.dart`, `attendance_screen.dart` | 2 (enum), 3, 4, 5 |
 | Thống kê | hàm `weekly_stats()` | `week_stats.dart`, `stats_screen.dart`, `stats_data.dart` | 2, 3, 4, 5 |

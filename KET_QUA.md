@@ -7,6 +7,20 @@ Ghi ngày 20/12/2026. File này ghi đúng những gì đã chạy và thấy; v
 ### Mục 1: Photo Picker có thấy file kéo thả không
 Trên `yui_pixel`: `adb push tham_khao/Lich_tuan_mau.png /sdcard/Download/`, gửi thêm lệnh quét media (`MEDIA_SCANNER_SCAN_FILE`), rồi bấm 📷 → Chọn ảnh từ thư viện. **Có thấy**: ảnh nằm ở mục Recent. Chưa thử trường hợp không gửi lệnh quét.
 
+### Mục 2–4: chọn file kéo thả
+- **Thư viện thêm:** `file_selector` (pub.dev, Lesson 8): mở trình chọn file của Android, nơi ảnh vừa kéo thả nằm ở mục Recent.
+- Mã mới ở `c_nho_yui/image_pick.dart`; nút máy ảnh có 3 dòng; chat trống có thẻ gợi ý kéo thả (chỉ Android).
+- **Khác đề bài:** không nén JPEG 70% cho file chọn, vì `dart:ui` chỉ ghi được PNG và không thêm thư viện xử lý ảnh. Ảnh cạnh dài ≤ 1600 và dưới 4,2 MB được gửi nguyên; ảnh lớn hơn thì thu còn 1600 (nếu PNG vẫn nặng thì 1000).
+- Sửa thêm một test ở màn Bài tập: kết quả phụ thuộc giờ chạy (hỏng khi chạy buổi sáng).
+
+| Đã chạy thử | Kết quả |
+|---|---|
+| `flutter analyze`, `flutter test` | `No issues found!`, `All tests passed!` (233 test) |
+| Bản DEMO: Chọn file → ảnh mẫu → gõ ngày → gửi | Trình chọn file thấy ảnh, ảnh hiện trong bong bóng, ra 6 thẻ mẫu. Ảnh `anh_chup/70`–`72` |
+| Bản Supabase (`adb install -r`) | Mở được, màn Nhờ Yui hiện thẻ gợi ý, còn đăng nhập |
+
+**Chưa chạy thử:** kéo thả bằng chuột thật (đã thay bằng `adb push … /sdcard/Download/` kèm lệnh quét media); gửi ảnh thật qua Gemini; chọn file sai loại hoặc quá lớn trên máy ảo (chỉ có test); thu nhỏ ảnh lớn trên máy ảo (chỉ có test).
+
 ## Đợt 6 (27/12/2026, `YEU_CAU_6.md`)
 
 ### Đã làm

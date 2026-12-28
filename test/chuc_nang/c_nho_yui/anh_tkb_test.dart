@@ -1,10 +1,13 @@
 // Test nhập thời khóa biểu từ ảnh: toJson có ảnh, chọn ảnh bằng bản giả, ảnh giữ trong lịch sử, DEMO ra thẻ, ảnh quá lớn.
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:material_ui/material_ui.dart';
 import 'package:yui_lich/chuc_nang/c_nho_yui/assistant.dart';
+import 'package:yui_lich/chuc_nang/c_nho_yui/image_pick.dart';
 import 'package:yui_lich/chuc_nang/c_nho_yui/screens/assistant_screen.dart';
 import 'package:yui_lich/du_lieu/memory_store.dart';
 
@@ -31,19 +34,19 @@ void main() {
     expect(reply.proposals.every((p) => p.item.startsAt.isAfter(now)), true);
   });
 
-  Future<void> open(WidgetTester t, Assistant assistant, Uint8List bytes, {double scale = 1}) async {
+  Future<void> open(WidgetTester t, Assistant assistant, Uint8List bytes, {double scale = 1, String row = 'Chọn ảnh từ thư viện', Future<ChatImage?> Function(ImageFrom)? pick}) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(360, 780);
     t.platformDispatcher.textScaleFactorTestValue = scale;
     t.platformDispatcher.accessibilityFeaturesTestValue = const NoMotion();
     addTearDown(t.view.reset);
     addTearDown(t.platformDispatcher.clearAllTestValues);
-    await t.pumpWidget(MaterialApp(home: AssistantScreen(store: MemoryStore(), assistant: assistant, existing: const [], pickImage: (_) async => ChatImage(bytes))));
+    await t.pumpWidget(MaterialApp(home: AssistantScreen(store: MemoryStore(), assistant: assistant, existing: const [], pickImage: pick ?? (_) async => ChatImage(bytes))));
     await t.tap(find.byKey(const Key('addImage')));
     await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Chọn ảnh từ thư viện')); // chữ lớn thì bảng chọn phải cuộn
+    await t.ensureVisible(find.text(row)); // chữ lớn thì bảng chọn phải cuộn
     await t.pumpAndSettle();
-    await t.tap(find.text('Chọn ảnh từ thư viện'));
+    await t.tap(find.text(row));
     await t.pumpAndSettle();
   }
 
@@ -77,5 +80,50 @@ void main() {
     await open(t, DemoAssistant(delay: Duration.zero), Uint8List(ChatImage.maxBytes + 1));
     expect(find.textContaining('Ảnh quá lớn'), findsOneWidget);
     expect(find.byTooltip('Bỏ ảnh'), findsNothing);
+  });
+
+  testWidgets('bảng chọn 3 dòng đúng thứ tự; thẻ gợi ý kéo thả chỉ hiện khi chat trống', (t) async {
+    await open(t, DemoAssistant(delay: Duration.zero), png, row: 'Chọn file (kéo thả từ máy tính)', pick: (_) async => null);
+    expect(find.textContaining('Kéo thả ảnh vào cửa sổ máy ảo'), findsOneWidget);
+    await t.tap(find.byKey(const Key('addImage')));
+    await t.pumpAndSettle();
+    final y = [for (final row in ['Chọn file (kéo thả từ máy tính)', 'Chọn ảnh từ thư viện', 'Chụp ảnh']) t.getTopLeft(find.text(row)).dy];
+    expect(y, [...y]..sort());
+    await t.tapAt(const Offset(10, 10)); // đóng bảng chọn
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('assistantInput')), 'Họp nhóm tối nay');
+    await t.tap(find.byKey(const Key('send')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Kéo thả ảnh vào cửa sổ máy ảo'), findsNothing);
+  });
+
+  testWidgets('chọn file: ảnh hợp lệ thì đính kèm, đưa đúng ImageFrom.file', (t) async {
+    ImageFrom? asked;
+    await open(t, DemoAssistant(delay: Duration.zero), png, row: 'Chọn file (kéo thả từ máy tính)', pick: (from) async {
+      asked = from;
+      return ChatImage(png);
+    });
+    expect(asked, ImageFrom.file);
+    expect(find.bySemanticsLabel('Ảnh thời khóa biểu'), findsOneWidget);
+    expect(t.widget<TextField>(find.byKey(const Key('assistantInput'))).controller!.text, 'Nhập thời khóa biểu trong ảnh, ngày học cuối là ');
+  });
+
+  testWidgets('file không phải ảnh hoặc hơn 10 MB: SnackBar, không đính kèm', (t) async {
+    for (final (bytes, message) in [(Uint8List.fromList(ascii.encode('day la file van ban')), 'không phải ảnh'), (Uint8List(10 * 1024 * 1024 + 1), '10 MB')]) {
+      await t.pumpWidget(const SizedBox());
+      await open(t, DemoAssistant(delay: Duration.zero), png, row: 'Chọn file (kéo thả từ máy tính)', pick: (_) => imageFromFile(XFile.fromData(bytes)));
+      expect(find.descendant(of: find.byType(SnackBar), matching: find.textContaining(message)), findsOneWidget);
+      expect(find.byTooltip('Bỏ ảnh'), findsNothing);
+    }
+  });
+
+  test('shrink: ảnh nhỏ giữ nguyên, ảnh lớn thu cạnh dài còn 1600', () async {
+    expect((await shrink(png)).bytes, png);
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawColor(const Color(0xff2196f3), BlendMode.src);
+    final big = await recorder.endRecording().toImage(2000, 1000);
+    final bytes = (await big.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+    final small = await ui.ImageDescriptor.encoded(await ui.ImmutableBuffer.fromUint8List((await shrink(bytes)).bytes));
+    expect((small.width, small.height), (1600, 800));
   });
 }

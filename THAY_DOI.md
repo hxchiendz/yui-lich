@@ -2,6 +2,11 @@
 
 Mỗi đợt sửa ghi một mục ở đầu file: ngày, file thêm / sửa / chuyển, mỗi file một dòng lý do. Chiến dùng file này để review code. Lịch sử từng bước xem bằng `git log --oneline`.
 
+## 28/12/2026 — Đợt 7 mục 4: Test, ảnh, tài liệu
+
+- `test/chuc_nang/c_nho_yui/anh_tkb_test.dart` (sửa): bảng 3 dòng, thẻ gợi ý, chọn file, sai loại / quá lớn, thu nhỏ ảnh.
+- `anh_chup/70`–`72` (thêm). `SO_DO_DO_AN.md`, `CLAUDE.md`, `README.md`, `KET_QUA.md`: luồng ảnh, thư viện mới, cách kéo thả.
+
 ## 28/12/2026 — Đợt 7 mục 3: Gợi ý kéo thả
 
 - `c_nho_yui/screens/assistant_screen.dart` (sửa): thẻ gợi ý kéo thả khi chat trống (chỉ Android); lỗi "ảnh quá lớn" chuyển sang SnackBar vì dòng báo cũ bị đẩy khỏi màn hình.

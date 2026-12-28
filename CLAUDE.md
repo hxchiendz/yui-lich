@@ -19,7 +19,7 @@ Theo lesson của thầy:
 - Lesson 6: assets trong pubspec, tương tác chạm.
 
 State chỉ dùng `setState` và truyền callback. Không Provider, Riverpod, Bloc, GetX, go_router, code generation.
-Thư viện ngoài chỉ gồm `supabase_flutter`, `flutter_local_notifications`, `timezone`, `flutter_localizations` (SDK), `image_picker` (đợt 6); đợt 3 thêm `lottie`, `dio`, `json_annotation`. Muốn thêm thì phải nêu lý do trong `KET_QUA.md`.
+Thư viện ngoài chỉ gồm `supabase_flutter`, `flutter_local_notifications`, `timezone`, `flutter_localizations` (SDK), `image_picker` (đợt 6), `file_selector` (đợt 7); đợt 3 thêm `lottie`, `dio`, `json_annotation`. Muốn thêm thì phải nêu lý do trong `KET_QUA.md`.
 Đầu mỗi file trong `lib/` có 1–3 dòng chú thích: file làm gì, dùng kiến thức Lesson nào.
 
 ## Cấu trúc
@@ -35,7 +35,7 @@ lib/
     b_lich/       holidays, reminders, yui_says; models/schedule_item, holiday;
                   data/schedules_data, schedules_memory;
                   screens/calendar, month_strip, now_card, day_timeline, schedule_form, search
-    c_nho_yui/    assistant, quick_pick; screens/assistant_screen, quick_pick_bar
+    c_nho_yui/    assistant, quick_pick, image_pick; screens/assistant_screen, quick_pick_bar
     d_bai_tap/    models/task_item; data/tasks_data, tasks_memory; screens/tasks_screen, task_form
     e_diem_danh/  models/attendance; data/attendance_data, attendance_memory;
                   screens/attendance_buttons, attendance_screen
