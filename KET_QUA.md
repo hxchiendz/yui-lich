@@ -2,6 +2,11 @@
 
 Ghi ngày 20/12/2026. File này ghi đúng những gì đã chạy và thấy; việc chưa kiểm tra được ghi rõ ở mục 4.
 
+## Đợt 7 (28/12/2026, `YEU_CAU_7.md`)
+
+### Mục 1: Photo Picker có thấy file kéo thả không
+Trên `yui_pixel`: `adb push tham_khao/Lich_tuan_mau.png /sdcard/Download/`, gửi thêm lệnh quét media (`MEDIA_SCANNER_SCAN_FILE`), rồi bấm 📷 → Chọn ảnh từ thư viện. **Có thấy**: ảnh nằm ở mục Recent. Chưa thử trường hợp không gửi lệnh quét.
+
 ## Đợt 6 (27/12/2026, `YEU_CAU_6.md`)
 
 ### Đã làm
