@@ -49,7 +49,7 @@ void main() {
 
   testWidgets('tab Bài tập: hạn gần trước, quá hạn chữ đỏ, bấm ô tròn thì sang Đã xong', (tester) async {
     final store = MemoryStore();
-    await store.addTask(task('Sau', day(3, 12)));
+    await store.addTask(task('Sau', DateTime.now().add(const Duration(days: 2, hours: 1)))); // tính từ lúc chạy, để luôn là "còn 2 ngày"
     await store.addTask(task('Quá hạn', day(-2, 12)));
     await pumpApp(tester, store);
     await tester.tap(find.text('Bài tập'));
